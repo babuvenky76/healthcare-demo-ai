@@ -1,0 +1,130 @@
+services:
+  frontend-hc:
+    build: ./frontend
+    container_name: healthcare-frontend
+    ports:
+      - "${UI_PORT:-4302}:4300"
+    environment:
+      - API_URL=http://localhost:${API_PORT:-8082}
+    depends_on:
+      api-hc:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4300/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  api-hc:
+    build: ./backend
+    container_name: healthcare-api
+    env_file: .env
+    ports:
+      - "${API_PORT:-8082}:${API_PORT:-8082}"
+    depends_on:
+      healthcare-mongo:
+        condition: service_healthy
+      healthcare-llm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${API_PORT:-8082}/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  healthcare-llm:
+    build: ./llm-service
+    container_name: healthcare-llm
+    env_file: .env
+    ports:
+      - "${LLM_API_PORT:-8102}:8100"
+    depends_on:
+      healthcare-ollama:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8100/healthz"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+  langchain-hc:
+    build: ./langchain-layer
+    container_name: healthcare-langchain
+    env_file: .env
+    depends_on:
+      healthcare-llm:
+        condition: service_healthy
+    restart: on-failure
+
+  healthcare-mongo:
+    image: mongo:7
+    container_name: healthcare-mongo
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT:-27019}:27017"
+    volumes:
+      - mongo-hc-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  healthcare-ollama:
+    image: ollama/ollama:latest
+    container_name: healthcare-ollama
+    restart: unless-stopped
+    ports:
+      - "11437:11434"
+    volumes:
+      - ollama-hc-data:/root/.ollama
+
+  observability-hc:
+    build: ./observability
+    container_name: healthcare-observability
+    env_file: .env
+    depends_on:
+      api-hc:
+        condition: service_healthy
+      healthcare-llm:
+        condition: service_healthy
+    restart: on-failure
+
+  prometheus-hc:
+    image: prom/prometheus:v2.54.1
+    container_name: healthcare-prometheus
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "${PROM_PORT:-9093}:9090"
+    depends_on:
+      api-hc:
+        condition: service_healthy
+      healthcare-llm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  grafana-hc:
+    image: grafana/grafana:11.1.0
+    container_name: healthcare-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+    ports:
+      - "${GRAFANA_PORT:-3303}:3000"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      prometheus-hc:
+        condition: service_healthy
+
+volumes:
+  mongo-hc-data:
+  ollama-hc-data:

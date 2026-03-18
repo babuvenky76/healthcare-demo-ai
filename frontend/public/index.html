@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthEase AI — Clinic Copilot</title>
+  <meta name="description" content="Local AI for patient-centric clinics. Enhance experience, optimize revenue, and ensure compliance." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── HealthCare Design Tokens ── */
+    :root {
+      --bg-base:    #0a1a1a;
+      --bg-surface: #0e2424;
+      --bg-card:    #122d2d;
+      --bg-input:   #091d1d;
+      --border:     #1d3d3d;
+      --border-bright: #2d5d5d;
+      --primary:    #10b981; /* Emerald for Health */
+      --primary-glow: rgba(16,185,129,0.25);
+      --cyan:       #0ea5e9;
+      --cyan-glow:  rgba(14,165,233,0.2);
+      --amber:      #f59e0b;
+      --rose:       #f43f5e;
+      --violet:     #8b5cf6;
+      --text-1:     #f1f5f9;
+      --text-2:     #94a3b8;
+      --text-3:     #4b5675;
+      --sidebar-w:  260px;
+      --topbar-h:   60px;
+      --radius:     12px;
+      --radius-lg:  18px;
+      --shadow:     0 8px 32px rgba(0,0,0,0.5);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-1);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% 5%, rgba(16,185,129,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 90%, rgba(14,165,233,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 50% 50%, rgba(6,182,212,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    #app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+    #topbar { height: var(--topbar-h); display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 16px; background: rgba(14,36,36,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--cyan)); display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 0 16px var(--primary-glow); }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand-tag { font-size: 11px; color: var(--text-2); font-weight: 400; }
+    #healthbar { display: flex; align-items: center; gap: 8px; }
+    .hbadge { display: flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-surface); font-size: 11px; color: var(--text-2); cursor: default; }
+    .hdot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); transition: background 0.4s; }
+    .hdot.ok { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+    .hdot.warn { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+    .hdot.err { background: var(--rose); box-shadow: 0 0 6px var(--rose); }
+    #body { display: flex; flex: 1; overflow: hidden; }
+    #sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; padding: 12px 8px; }
+    .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; color: var(--text-3); text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; cursor: pointer; color: var(--text-2); font-size: 13px; font-weight: 500; transition: all 0.15s ease; border: 1px solid transparent; }
+    .nav-item:hover { background: var(--bg-card); color: var(--text-1); }
+    .nav-item.active { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(14,165,233,0.08)); border-color: rgba(16,185,129,0.25); color: var(--primary); }
+    #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    #tabbar { display: flex; gap: 4px; padding: 10px 16px 0; border-bottom: 1px solid var(--border); background: var(--bg-surface); flex-shrink: 0; }
+    .tab { padding: 8px 16px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-2); border: 1px solid transparent; border-bottom: none; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+    .tab.active { background: var(--bg-card); color: var(--primary); border-color: var(--border); border-bottom-color: var(--bg-card); }
+    #tab-content { flex: 1; overflow: hidden; background: var(--bg-card); }
+    .tab-panel { display: none; height: 100%; flex-direction: column; }
+    .tab-panel.active { display: flex; }
+    #chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+    .msg { display: flex; gap: 10px; max-width: 85%; animation: msgIn 0.25s ease; }
+    .msg.user { margin-left: auto; flex-direction: row-reverse; }
+    .msg.user .msg-bubble { background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(14,165,233,0.1)); border-color: rgba(16,185,129,0.3); }
+    .msg.ai .msg-bubble { background: var(--bg-surface); }
+    .msg-bubble { padding: 11px 14px; border-radius: var(--radius); font-size: 13.5px; line-height: 1.65; border: 1px solid var(--border); }
+    #chat-input-bar { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-surface); flex-shrink: 0; }
+    .inp { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-1); font-family: inherit; font-size: 13px; outline: none; margin-bottom: 8px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--cyan)); color: #fff; box-shadow: 0 4px 12px var(--primary-glow); padding: 10px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; }
+    .analyzer-panel { flex: 1; display: flex; overflow: hidden; }
+    .analyzer-left { width: 45%; border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px; gap: 12px; }
+    .analyzer-right { flex: 1; overflow-y: auto; padding: 20px; }
+    .result-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .badge-primary { background: rgba(16,185,129,0.15); color: var(--primary); border: 1px solid rgba(16,185,129,0.3); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 10px 16px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-1); font-size: 13px; box-shadow: var(--shadow); }
+    .section-header { font-size: 16px; font-weight: 600; color: var(--text-1); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .stat-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .stat-label { font-size: 11px; color: var(--text-2); margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 700; }
+    .qp-chip { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-2); font-size: 12px; cursor: pointer; text-align: left; transition: all 0.15s; width: 100%; border: none; margin-bottom: 4px; }
+    .qp-chip:hover { border: 1px solid var(--primary); color: var(--text-1); }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚕️</div>
+      <div>
+        <div class="brand-name">HealthEase AI</div>
+        <div class="brand-tag">Clinic Intelligence & Patient Care</div>
+      </div>
+    </div>
+    <div id="healthbar">
+      <div class="hbadge">
+        <div class="hdot ok" id="dot-api"></div><span>API</span>
+      </div>
+      <div class="hbadge">
+        <div class="hdot ok" id="dot-llm"></div><span>LLM</span>
+      </div>
+    </div>
+    <div id="auth-area">
+      <div id="auth-status" style="font-size:12px;color:var(--text-2)">Not authenticated</div>
+    </div>
+  </div>
+
+  <div id="body">
+    <div id="sidebar">
+      <div class="sidebar-label">Security</div>
+      <div style="padding: 4px 8px;">
+         <input class="inp" id="email" type="email" value="doctor@health.demo" />
+         <input class="inp" id="password" type="password" value="doctor-pass" />
+         <button class="btn-primary" id="login-btn" style="width:100%">🔓 Secure Login</button>
+         <button class="btn-primary" id="logout-btn" style="width:100%; margin-top: 8px; background: var(--bg-surface); color: var(--text-2); border: 1px solid var(--border); display: none;">🔒 Logout Session</button>
+      </div>
+
+      <div class="sidebar-label" style="margin-top:20px;">Workspace</div>
+      <div class="nav-item active" onclick="switchTab('chat')">💬 Patient Chat</div>
+      <div class="nav-item" onclick="switchTab('summary')">📑 Clinical Summary</div>
+      <div class="nav-item" onclick="switchTab('revenue')">💰 Revenue Sync</div>
+      <div class="nav-item" onclick="switchTab('metrics')">📊 Health Metrics</div>
+      <div class="nav-item" onclick="switchTab('help')">❓ Help & Protocol</div>
+    </div>
+
+    <div id="main">
+       <div id="tabbar">
+         <div class="tab active" id="ttab-chat">💬 Chat</div>
+         <div class="tab" id="ttab-summary">📑 Clinical</div>
+         <div class="tab" id="ttab-revenue">💰 Revenue</div>
+         <div class="tab" id="ttab-metrics">📊 Metrics</div>
+         <div class="tab" id="ttab-help">❓ Help</div>
+       </div>
+
+       <div id="tab-content">
+         <div class="tab-panel active" id="panel-chat">
+            <div id="chat-messages">
+               <div class="msg ai">
+                  <div class="msg-bubble">Hello Doctor. <strong>HealthEase AI</strong> is active. Use this chat for patient inquiries, clinical reasoning, or society health trends.</div>
+               </div>
+            </div>
+            <div id="chat-input-bar">
+               <textarea class="inp" id="prompt-input" placeholder="Enter query..." style="min-height:60px;"></textarea>
+               <button class="btn-primary" id="send-btn">Process Request</button>
+            </div>
+         </div>
+
+         <div class="tab-panel" id="panel-summary">
+            <div class="analyzer-panel">
+               <div class="analyzer-left">
+                  <div class="section-header">📑 Clinical Summarizer</div>
+                  <textarea class="inp" style="flex:1" placeholder="Paste patient history or notes..."></textarea>
+                  <div class="sidebar-label">Quick Actions</div>
+                  <button class="qp-chip">Summarize Chronic Conditions</button>
+                  <button class="qp-chip">Extract Medication History</button>
+                  <button class="btn-primary">Generate Summary →</button>
+               </div>
+               <div class="analyzer-right">
+                  <div class="empty-state" style="text-align:center;padding-top:100px;color:var(--text-3)">Result will appear here.</div>
+               </div>
+            </div>
+         </div>
+
+         <div class="tab-panel" id="panel-revenue">
+            <div style="padding:24px">
+               <div class="section-header">💰 Revenue & Efficiency (Live)</div>
+               <div class="status-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;">
+                  <div class="stat-card">
+                     <div class="stat-label">Total Revenue</div>
+                     <div class="stat-val" id="stat-revenue" style="color:var(--primary)">$0.00</div>
+                  </div>
+                  <div class="stat-card">
+                        <div class="stat-label">Avg Efficiency</div>
+                        <div class="stat-val" id="stat-efficiency" style="color:var(--cyan)">0%</div>
+                  </div>
+                  <div class="stat-card">
+                        <div class="stat-label">Claim Acceptance</div>
+                        <div class="stat-val" style="color:var(--amber)">98.2%</div>
+                  </div>
+               </div>
+               <div class="section-header">📑 Recent Clinical Records</div>
+               <div id="records-list" style="display:flex; flex-direction:column; gap:8px;">
+                 <div class="empty-state" style="text-align:center;padding:20px;color:var(--text-3)">Loading clinic data...</div>
+               </div>
+            </div>
+         </div>
+         <div class="tab-panel" id="panel-metrics">
+            <div style="padding:24px; height: 100%; display: flex; flex-direction: column;">
+               <div class="section-header">📊 Clinic & Infrastructure Intelligence</div>
+               <div style="flex:1; background: #122d2d; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);">
+                  <iframe 
+                    src="http://localhost:3303/d/healthcare_main?orgId=1&refresh=5s&kiosk" 
+                    style="width:100%; height:100%; border:none;"
+                    title="Grafana Dashboard"
+                  ></iframe>
+               </div>
+               <div style="margin-top: 12px; font-size: 11px; color: var(--text-3); text-align: center;">
+                  Powered by Prometheus & Grafana • Real-time HIPAA-compliant telemetry • <a href="http://localhost:3303/d/healthcare_main" target="_blank" style="color:var(--cyan)">Launch Full Monitor</a>
+               </div>
+            </div>
+         </div>
+
+         <div class="tab-panel" id="panel-help">
+            <div style="padding:24px">
+               <div class="section-header">❓ Help & Application Details</div>
+               <div class="result-card">
+                  <div class="result-body">
+                     <strong>Mission:</strong> Enhancing clinic efficiency, patient experience, and societal health.<br><br>
+                     <strong>1. Clinic Efficiency:</strong> Automated clinical summaries and billing code extraction.<br>
+                     <strong>2. Patient Experience:</strong> Empathetic patient-facing chat and appointment streamlining.<br>
+                     <strong>3. Revenue Enhancement:</strong> Precision ICD-10 coding and claim risk scanning.<br>
+                     <strong>4. Societal Impact:</strong> Tracking non-identifiable health trends for community wellness.
+                  </div>
+               </div>
+               <div class="section-header">🛠️ Tech Stack</div>
+               <div class="stat-card">
+                  • <strong>HIPAA-Ready Architecture:</strong> Local inference via Ollama.<br>
+                  • <strong>Core:</strong> Node.js, FastAPI, LangGraph.<br>
+                  • <strong>UX:</strong> Glassmorphism Emerald Design System.
+               </div>
+            </div>
+         </div>
+       </div>
+    </div>
+  </div>
+</div>
+<script>
+  const API = 'http://localhost:8082';
+  let token = localStorage.getItem('hc_token') || null;
+
+  const updateAuthUI = () => {
+    const status = document.getElementById('auth-status');
+    const loginBtn = document.getElementById('login-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    if (token) {
+      status.innerText = 'Authenticated (Dr. Heart)';
+      status.style.color = 'var(--primary)';
+      loginBtn.style.display = 'none';
+      logoutBtn.style.display = 'block';
+    } else {
+      status.innerText = 'Not authenticated';
+      status.style.color = 'var(--text-2)';
+      loginBtn.style.display = 'block';
+      logoutBtn.style.display = 'none';
+    }
+  };
+
+  updateAuthUI();
+
+  // Login Logic
+  document.getElementById('login-btn').onclick = async () => {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    
+    try {
+      const resp = await fetch(`${API}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await resp.json();
+      if (data.access_token) {
+        token = data.access_token;
+        localStorage.setItem('hc_token', token);
+        showToast('Secure medical session started.');
+        updateAuthUI();
+      } else {
+        showToast(data.error || 'Authentication failed');
+      }
+    } catch (e) {
+      showToast('Backend connection error');
+    }
+  };
+
+  // Logout Logic
+  document.getElementById('logout-btn').onclick = () => {
+    token = null;
+    localStorage.removeItem('hc_token');
+    showToast('Secure medical session ended.');
+    updateAuthUI();
+  };
+
+  // Chat Logic
+  document.getElementById('send-btn').onclick = async () => {
+    const input = document.getElementById('prompt-input');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    if (!token) {
+      showToast('Please authenticate first.');
+      return;
+    }
+
+    addMessage('user', text);
+    input.value = '';
+    
+    try {
+      const resp = await fetch(`${API}/api/llm/query`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ prompt: text })
+      });
+      const data = await resp.json();
+      if (data.result) {
+        addMessage('ai', data.result);
+      } else {
+        addMessage('ai', 'Error: ' + (data.error || 'Failed to process clinical request.'));
+      }
+    } catch (err) {
+      addMessage('ai', 'Clinical reasoning service unavailable.');
+    }
+  };
+
+  function addMessage(type, text) {
+    const container = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = `msg ${type}`;
+    div.innerHTML = `<div class="msg-bubble">${text}</div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function showToast(msg) {
+    const container = document.getElementById('app');
+    let toastArea = document.getElementById('toast-container');
+    if (!toastArea) {
+      toastArea = document.createElement('div');
+      toastArea.id = 'toast-container';
+      toastArea.className = 'toast-container';
+      container.appendChild(toastArea);
+    }
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerText = msg;
+    toastArea.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  async function switchTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    document.getElementById('ttab-' + name).classList.add('active');
+    
+    // Update sidebar nav items
+    document.querySelectorAll('.nav-item').forEach(n => {
+       const label = n.innerText.toLowerCase();
+       if (label.includes(name)) n.classList.add('active');
+       else n.classList.remove('active');
+    });
+
+    if (name === 'revenue') {
+       fetchClinicStats();
+    }
+  }
+
+  async function fetchClinicStats() {
+    try {
+      const resp = await fetch(`${API}/api/stats`);
+      const data = await resp.json();
+      
+      document.getElementById('stat-revenue').innerText = `$${data.total_revenue.toLocaleString()}`;
+      document.getElementById('stat-efficiency').innerText = `${data.avg_efficiency}%`;
+      
+      const list = document.getElementById('records-list');
+      list.innerHTML = data.recent_records.map(r => `
+        <div class="result-card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:600; font-size:14px;">${r.diagnosis}</div>
+            <div style="font-size:11px; color:var(--text-2);">Patient: ${r.patient_id} • ICD-10: ${r.icd10}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; color:var(--primary);">$${r.revenue}</div>
+            <div class="badge-primary" style="margin-top:4px;">${r.claim_status}</div>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      showToast('Failed to load clinic data');
+    }
+  }
+
+  // Periodic Health Checks
+  async function checkHealth() {
+    try {
+      const apiReq = await fetch(`${API}/healthz`);
+      const apiData = await apiReq.json();
+      document.getElementById('dot-api').className = apiData.status === 'ok' ? 'hdot ok' : 'hdot err';
+    } catch {
+      document.getElementById('dot-api').className = 'hdot err';
+    }
+
+    try {
+      const llmReq = await fetch(`http://localhost:8102/healthz`);
+      const llmData = await llmReq.json();
+      document.getElementById('dot-llm').className = llmData.status === 'ok' ? 'hdot ok' : 'hdot err';
+    } catch {
+      document.getElementById('dot-llm').className = 'hdot err';
+    }
+  }
+
+  setInterval(checkHealth, 5000);
+  checkHealth();
+</script>
+</body>
+</html>

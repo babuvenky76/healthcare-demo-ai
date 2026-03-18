@@ -1,0 +1,29 @@
+APP_ENV=local
+LOG_LEVEL=INFO
+
+# Frontend
+UI_PORT=4302
+
+# Node API
+API_PORT=8082
+MONGO_URL=mongodb://healthcare-mongo:27017/healthcaredemo
+MONGO_PORT=27019
+JWT_SECRET=changeme-hc-jwt
+CLIENT_ORIGIN=http://localhost:4302
+
+# LLM service (FastAPI + LangChain)
+LLM_API_PORT=8102
+LLM_PROVIDER=ollama
+LLM_MODEL=llama3
+LLM_BASE_URL=http://healthcare-ollama:11434
+LLM_SERVICE_URL=http://healthcare-llm:8100
+LLM_TIMEOUT_S=60
+
+# Observability
+PROM_PORT=9093
+GRAFANA_PORT=3303
+
+# Logic parameters
+CLINIC_NAME="HealthEase Premium Clinic"
+DEMO_USER_EMAIL=doctor@health.demo
+DEMO_USER_PASSWORD=doctor-pass

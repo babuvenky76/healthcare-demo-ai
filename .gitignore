@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+dist/
+.npm/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker
+.docker/
+docker-compose.override.yml
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Seeding / Temp
+seed.js
+test.txt
