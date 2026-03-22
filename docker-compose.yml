@@ -38,6 +38,8 @@ services:
     env_file: .env
     ports:
       - "${LLM_API_PORT:-8102}:8100"
+    volumes:
+      - ./data:/app/data
     depends_on:
       healthcare-ollama:
         condition: service_started

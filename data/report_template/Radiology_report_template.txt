@@ -1,0 +1,21 @@
+Diagnostic Center Name
+
+Patient Name:
+Age / Gender:
+Ref Doctor:
+Date:
+
+Type of Scan:
+- X-ray / CT / MRI / Ultrasound
+
+Findings:
+-
+
+Impression:
+-
+
+Recommendations:
+-
+
+Radiologist Name:
+Signature:

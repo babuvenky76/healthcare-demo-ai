@@ -1,0 +1,42 @@
+Clinic Name / Hospital Name
+Address | Contact No
+
+Patient Name:
+Age / Gender:
+UHID / MRD No:
+Date:
+
+Chief Complaints:
+- Duration + symptoms (e.g., fever × 3 days, cough × 1 week)
+
+History of Present Illness:
+- Onset, progression, associated symptoms
+- Any prior consultation/treatment
+
+Past Medical History:
+- Diabetes / Hypertension / Thyroid / Others
+
+Personal History:
+- Appetite:
+- Sleep:
+- Habits:
+
+Examination Findings:
+- Vitals (BP, Pulse, Temp)
+- Systemic Examination
+
+Provisional Diagnosis:
+-
+
+Investigations Advised:
+-
+
+Prescription:
+- Tab / Syrup / Dose / Duration
+
+Advice:
+- Diet / Rest / Follow-up
+
+Doctor Name:
+Registration No:
+Signature:

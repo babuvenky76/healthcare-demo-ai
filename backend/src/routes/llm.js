@@ -16,13 +16,21 @@ router.post("/query", async (req, res, next) => {
   if (error) return next(badRequest("Invalid medical query", error.details));
 
   try {
-    const response = await axios.post(`${cfg.llm.url}/api/llm/query`, value, { timeout: 1000 * 60 });
+    const payload = {
+      prompt: value.prompt,
+      user: req.user
+    };
+    const url = `${cfg.llm.url}/api/llm/query`;
+    console.log(`[RAG DEBUG] Sending to AI Node: ${url} (Role: ${req.user?.role})`);
+    
+    const response = await axios.post(url, payload, { timeout: cfg.llm.timeout });
     res.json({
       ...response.data,
       trace_id: response.data?.trace_id,
     });
   } catch (err) {
-    return next(serverError("Medical LLM service unavailable"));
+    console.error(`[RAG ERROR] AI Node connection failed: ${err.message}`);
+    return next(serverError(err.message || "Medical LLM service unavailable"));
   }
 });
 

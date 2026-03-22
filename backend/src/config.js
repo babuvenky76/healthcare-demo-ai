@@ -10,8 +10,10 @@ export default {
   logLevel: process.env.LOG_LEVEL || "INFO",
   llm: {
     url: process.env.LLM_SERVICE_URL || "http://healthcare-llm:8100",
+    timeout: parseInt(process.env.LLM_TIMEOUT_S || "60") * 1000,
   },
   mongoUrl: process.env.MONGO_URL || "mongodb://healthcare-mongo:27017/healthcaredemo",
 };
 
 export const mongoClient = new MongoClient(process.env.MONGO_URL || "mongodb://healthcare-mongo:27017/healthcaredemo");
+export const readOnlyMongoClient = new MongoClient(process.env.MONGO_READ_URL || "mongodb://clinical_reader:read_only_pass@healthcare-mongo:27017/healthcaredemo");

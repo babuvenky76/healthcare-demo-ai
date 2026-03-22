@@ -1,0 +1,40 @@
+Hospital Name
+
+Patient Name:
+Age / Gender:
+IP Number:
+Date of Admission:
+Date of Discharge:
+Consultant:
+
+Final Diagnosis:
+-
+
+Brief History:
+-
+
+Clinical Findings:
+-
+
+Investigations:
+-
+
+Treatment Given:
+-
+
+Hospital Course:
+-
+
+Condition at Discharge:
+- Stable / Improved
+
+Discharge Medications:
+-
+
+Advice:
+- Diet
+- Activity
+- Follow-up date
+
+Doctor Signature:
+Seal

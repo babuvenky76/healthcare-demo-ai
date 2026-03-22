@@ -32,6 +32,7 @@ app.add_middleware(
 
 class Query(BaseModel):
     prompt: str
+    user: dict = None
     format: Optional[str] = "text"
 
 class Response(BaseModel):
@@ -45,73 +46,109 @@ async def health():
 # Global Session History Store
 cli_sessions = {} # session_id (IP based for demo) -> List of messages
 
+# Helper to load clinical templates
+def load_medical_templates():
+    template_dir = "/app/data/report_template"
+    templates = {}
+    if os.path.exists(template_dir):
+        for f in os.listdir(template_dir):
+            if f.endswith(".txt"):
+                try:
+                    with open(os.path.join(template_dir, f), "r") as tf:
+                        templates[f] = tf.read()
+                except:
+                    pass
+    return templates
+
+
 @app.post("/api/llm/query", response_model=Response)
 async def query_llm(q: Query):
     provider = LLM_PROVIDER.lower()
     trace_id = str(uuid.uuid4())
-    session_id = "default_cli_session" # Could be expanded to unique users
     
-    # Initialize session with a Clinical Assistant System Persona
-    if session_id not in cli_sessions:
-        cli_sessions[session_id] = [
-            {"role": "system", "content": "You are the HealthEase Clinical Assistant, a professional, empathetic AI doctor for a private hospital. Speak like a clinician. Use medical terminology correctly but be clear. Focus on Clinical Decision Support. All inference happens locally for HIPAA compliance."}
-        ]
+    # RBAC extraction
+    user = q.user or {}
+    role = user.get("role", "patient")
+    patient_id = user.get("patient_id")
+    display_name = user.get("name", "User")
+    session_id = f"session_{user.get('sub', 'anon')}"
+
+    source = "LM Studio" if provider == "lmstudio" else provider.capitalize()
+    timeout_s = float(os.getenv("LLM_TIMEOUT_S", "60"))
+    backend_url = os.getenv("BACKEND_INTERNAL_URL", "http://healthcare-api:8082")
+
+    patient_id = user.get("patient_id")
     
-    # Add user message to history
+    # Fetch and Filter Context
+    clinic_knowledge = ""
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            headers = {"x-user-role": role, "x-user-email": user.get("email", "")}
+            stats_res = await client.get(f"{backend_url}/api/stats", headers=headers)
+            if stats_res.status_code == 200:
+                stats = stats_res.json()
+                all_records = stats.get("recent_records", [])
+                if role == "physician":
+                    clinic_knowledge = f"\n### CLINIC OVERVIEW (Physician Access):\nTotal Clinic Patients: {stats.get('total_records')}\n"
+                    for r in all_records:
+                        clinic_knowledge += f"- Patient {r.get('patient_id')}: Age {r.get('age')}, Dx: {r.get('diagnosis')}\n"
+                else:
+                    me = next((r for r in all_records if r.get('patient_id') == patient_id), None) if patient_id else None
+                    if me:
+                        clinic_knowledge = f"\n### YOUR MEDICAL RECORD (Patient View):\n- UHID: {me.get('patient_id')}\n- Status: {me.get('diagnosis')}\n"
+                    else:
+                        clinic_knowledge = "### NO RECORD FOUND\nYou have no individual records at this node."
+    except Exception as db_err:
+        print(f"DEBUG: DB connect error: {str(db_err)}")
+        clinic_knowledge = "\n⚠️ Clinical Database link currently offline."
+
+    system_msg = {
+        "role": "system", 
+        "content": (
+            f"You are the HealthEase Clinical Artificial Intelligence Engine for {display_name} ({role}). "
+            f"You have STRICT access to Secure Medical Records from the clinic database: {clinic_knowledge}\n"
+            "INSTRUCTION: Use the above clinical records as the authoritative source of truth to answer medical, health, or trend questions. "
+            "Never claim you cannot see medical data, as the data provided above is the secure record fetched on your behalf. "
+            "PRIVACY: Never discuss other patient IDs or unmasked names with a patient user."
+        )
+    }
+
+    if session_id not in cli_sessions: cli_sessions[session_id] = [system_msg]
+    else: cli_sessions[session_id][0] = system_msg
+    
     cli_sessions[session_id].append({"role": "user", "content": q.prompt})
-    
-    # Keep history concise (System + Last 10 messages)
     if len(cli_sessions[session_id]) > 12:
         cli_sessions[session_id] = [cli_sessions[session_id][0]] + cli_sessions[session_id][-10:]
 
-    source = "LM Studio" if provider == "lmstudio" else provider.capitalize()
-    
-    timeout_s = float(os.getenv("LLM_TIMEOUT_S", "60"))
     try:
         async with httpx.AsyncClient(timeout=timeout_s) as client:
             if provider == "ollama":
-                # Ollama Chat API (Supports History)
-                url = f"{LLM_BASE_URL.rstrip('/')}/api/chat"
-                payload = {
-                    "model": LLM_MODEL,
-                    "messages": cli_sessions[session_id],
-                    "stream": False
-                }
-                res = await client.post(url, json=payload)
-                llm_response = res.json().get("message", {}).get("content", "No response from clinical node.")
-            
-            elif provider == "lmstudio" or provider == "openai":
-                # LM Studio (OpenAI Compatible)
-                url = f"{LLM_BASE_URL.rstrip('/')}/chat/completions"
-                payload = {
-                    "model": LLM_MODEL,
-                    "messages": cli_sessions[session_id],
-                    "temperature": 0.7
-                }
-                headers = {"Authorization": f"Bearer {LLM_API_KEY}"} if LLM_API_KEY else {}
-                res = await client.post(url, json=payload, headers=headers)
-                llm_response = res.json()["choices"][0]["message"]["content"]
+                res = await client.post(f"{LLM_BASE_URL.rstrip('/')}/api/chat", json={"model": LLM_MODEL, "messages": cli_sessions[session_id], "stream": False})
+                if res.status_code != 200:
+                    return Response(result=f"### ❌ Ollama Error\nReasoning engine returned status {res.status_code}.", trace_id=trace_id)
+                llm_response = res.json().get("message", {}).get("content", "No clinical response generated.")
             else:
-                llm_response = f"Provider '{provider}' not configured for chat history."
-
-            # Append AI response to history
+                headers = {"Authorization": f"Bearer {LLM_API_KEY}"} if LLM_API_KEY else {}
+                res = await client.post(
+                    f"{LLM_BASE_URL.rstrip('/')}/chat/completions", 
+                    json={"model": LLM_MODEL, "messages": cli_sessions[session_id], "temperature": 0.2},
+                    headers=headers
+                )
+                if res.status_code != 200:
+                    er_body = res.text[:200]
+                    return Response(result=f"### ❌ Reasoning Node Error\nStatus {res.status_code}: {er_body}", trace_id=trace_id)
+                
+                data = res.json()
+                if "choices" not in data:
+                    print(f"DEBUG: LM Studio/OpenAI response missing 'choices'. Data: {data}")
+                    return Response(result=f"### ❌ Malformed Engine Response\nExpected 'choices' but received: `{list(data.keys())}`. Check container logs for details.", trace_id=trace_id)
+                
+                llm_response = data["choices"][0]["message"]["content"]
+            
             cli_sessions[session_id].append({"role": "assistant", "content": llm_response})
-
-            formatted_output = f"### 🩺 Clinical Analysis\n{llm_response}"
-
+            return Response(result=f"### 🩺 Clinical Analysis & Intelligence\n{llm_response}", trace_id=trace_id)
     except Exception as e:
-        import traceback
-        error_type = type(e).__name__
-        error_msg = str(e) or "No detailed message provided by system."
-        formatted_output = (
-            f"### ❌ Clinical Service Error\n"
-            f"**Engine:** {source} ({LLM_BASE_URL})\n"
-            f"**Error Type:** `{error_type}`\n"
-            f"**Message:** {error_msg}\n\n"
-            f"💡 *Tip: Ensure {source} is running on your host machine and matches the LLM_BASE_URL in your `.env` file.*"
-        )
-
-    return Response(result=formatted_output, trace_id=trace_id)
+        return Response(result=f"### ❌ Clinical Service Exception\nEngine unavailable: `{type(e).__name__}`: {str(e)}", trace_id=trace_id)
 
 if __name__ == "__main__":
     import uvicorn

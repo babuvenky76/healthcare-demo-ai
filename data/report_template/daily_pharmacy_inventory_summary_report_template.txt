@@ -1,0 +1,30 @@
+Pharmacy Name:
+Address:
+Date:
+
+Opening Stock Summary:
+- Total Items:
+- Total Value (₹):
+
+--------------------------------------------------
+Item Name | Batch No | Expiry | Opening Qty | Received | Issued | Closing Qty | Remarks
+--------------------------------------------------
+Paracetamol 500 mg | B123 | 12/2026 | 100 | 50 | 80 | 70 | -
+Amoxicillin 250 mg | A456 | 08/2025 | 60 | 20 | 30 | 50 | -
+--------------------------------------------------
+
+Total Stock Value (Closing):
+₹
+
+Near Expiry Items (within 3 months):
+- 
+
+Expired Items (if any):
+- 
+
+Damaged / Returned Stock:
+- 
+
+Prepared By:
+Checked By:
+Pharmacist Signature:

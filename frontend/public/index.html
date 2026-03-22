@@ -166,14 +166,19 @@
     <div id="sidebar">
       <div class="sidebar-label">Security</div>
       <div style="padding: 4px 8px;">
-         <input class="inp" id="email" type="email" value="doctor@health.demo" />
-         <input class="inp" id="password" type="password" value="doctor-pass" />
+         <select class="inp" id="user-selector" onchange="window.autoPopulateUser()">
+            <option value="">-- Select Profile --</option>
+            <option value="physician">🩺 Physician (Full Access)</option>
+            <option value="patient">👤 Patient (Anonymized View)</option>
+         </select>
+         <input class="inp" id="email" type="email" placeholder="Medical ID / Email" />
+         <input class="inp" id="password" type="password" placeholder="Passphrase" />
          <button class="btn-primary" id="login-btn" style="width:100%">🔓 Secure Login</button>
          <button class="btn-primary" id="logout-btn" style="width:100%; margin-top: 8px; background: var(--bg-surface); color: var(--text-2); border: 1px solid var(--border); display: none;">🔒 Logout Session</button>
       </div>
 
       <div class="sidebar-label" style="margin-top:20px;">Workspace</div>
-      <div class="nav-item active" onclick="switchTab('chat')">💬 Patient Chat</div>
+      <div class="nav-item active" onclick="switchTab('chat')">🧠 Clinical Intelligence Hub</div>
       <div class="nav-item" onclick="switchTab('summary')">📑 Clinical Summary</div>
       <div class="nav-item" onclick="switchTab('revenue')">💰 Revenue Sync</div>
       <div class="nav-item" onclick="switchTab('metrics')">📊 Health Metrics</div>
@@ -182,7 +187,7 @@
 
     <div id="main">
        <div id="tabbar">
-         <div class="tab active" id="ttab-chat" onclick="switchTab('chat')">💬 Chat</div>
+         <div class="tab active" id="ttab-chat" onclick="switchTab('chat')">🧠 Intelligence</div>
          <div class="tab" id="ttab-summary" onclick="switchTab('summary')">📑 Clinical</div>
          <div class="tab" id="ttab-revenue" onclick="switchTab('revenue')">💰 Revenue</div>
          <div class="tab" id="ttab-metrics" onclick="switchTab('metrics')">📊 Metrics</div>
@@ -194,7 +199,7 @@
             <div id="chat-messages" style="flex:1; overflow-y:auto; padding:20px;">
                 <div class="msg ai">
                    <div class="msg-bubble" style="line-height:1.7;">
-                      <div style="font-size:15px; font-weight:700; color:var(--primary); margin-bottom:8px;">👋 Welcome, Doctor.</div>
+                      <div id="ai-greeting" style="font-size:15px; font-weight:700; color:var(--primary); margin-bottom:8px;">👋 Welcome, Doctor.</div>
                       I am your <strong>HealthEase Clinical Assistant</strong>. My reasoning engine is active and supports voice-to-text. How can I assist you today?
                    </div>
                 </div>
@@ -244,7 +249,13 @@
                    <button class="qp-chip" onclick="document.getElementById('summary-input').value += '\nExtract medication list.'">Extract Medication History</button>
                    <button class="btn-primary" id="summarize-btn">Generate Clinical Summary →</button>
                 </div>
-                <div class="analyzer-right" id="summary-result">
+                <div class="analyzer-right" id="summary-result-container" style="position:relative;">
+                    <div id="summary-actions" style="position:absolute; top:12px; right:12px; display:none; gap:6px; z-index:50;">
+                       <button class="qp-chip" onclick="window.copySummary()" title="Copy Clinical Summary" style="font-size:10px; padding:4px 8px; background:rgba(255,255,255,0.05);">📋 Copy</button>
+                       <button class="qp-chip" onclick="window.downloadSummary()" title="Export Summary" style="font-size:10px; padding:4px 8px; background:rgba(255,255,255,0.05);">📄 Export</button>
+                       <button class="qp-chip" onclick="window.printSummary()" title="Print Summary" style="font-size:10px; padding:4px 8px; background:rgba(16,185,129,0.1); border-color:var(--primary); color:var(--primary);">🖨️ Print</button>
+                    </div>
+                    <div id="summary-result" style="height:100%; overflow-y:auto;">
                    <div class="empty-state" style="text-align:center;padding-top:100px;color:var(--text-3)">Result will appear here.</div>
                 </div>
              </div>
@@ -373,14 +384,35 @@
                       <ul style="font-size:11px; line-height:1.8; color:var(--text-2); padding-left:14px;">
                          <li><strong>Ollama Core:</strong> 100% Local Inference.</li>
                          <li><strong>JWT Auth:</strong> Secured Medical Access.</li>
+                         <li><strong>No Data Leak:</strong> Private internal hospital network.</li>
                       </ul>
+                   </div>
+                </div>
+
+                <div class="section-header">👥 Who is this for? (User Personas)</div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:24px;">
+                   <div class="stat-card" style="display:block; border-left: 2px solid var(--primary);">
+                      <div style="font-weight:600; font-size:12px; color:var(--text-1);">🩺 Clinical Physicians</div>
+                      <div style="font-size:10px; color:var(--text-3); margin-top:4px;">Streamlining morning rounds and condensing long-form patient history into actionable insights.</div>
+                   </div>
+                   <div class="stat-card" style="display:block; border-left: 2px solid var(--cyan);">
+                      <div style="font-weight:600; font-size:12px; color:var(--text-1);">👔 Hospital Admins</div>
+                      <div style="font-size:10px; color:var(--text-3); margin-top:4px;">Monitoring facility-wide revenue sync and regional health trends (e.g., Chennai monsoon spikes).</div>
+                   </div>
+                   <div class="stat-card" style="display:block; border-left: 2px solid var(--amber);">
+                      <div style="font-weight:600; font-size:12px; color:var(--text-1);">📋 Medical Coders</div>
+                      <div style="font-size:10px; color:var(--text-3); margin-top:4px;">Automating ICD-10 code extraction from clinical notes to reduce claim rejection rates.</div>
+                   </div>
+                   <div class="stat-card" style="display:block; border-left: 2px solid var(--text-3);">
+                      <div style="font-weight:600; font-size:12px; color:var(--text-1);">💻 IT Ops & Informatics</div>
+                      <div style="font-size:10px; color:var(--text-3); margin-top:4px;">Tracking LLM reasoning performance and ensuring high-availability of local inference nodes.</div>
                    </div>
                 </div>
 
                 <div class="section-header">🛠️ Feature Glossary</div>
                 <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
                    <div class="stat-card" style="display:block;">
-                      <strong>💬 Patient Chat:</strong> Ask queries or attach files (📎). Records stay visible as "Ghost Badges" to keep workspace clean. 
+                      <strong>🧠 Clinical Intelligence Hub:</strong> Query patient data, billing trends, or attach clinical records (📎) for deep reasoning.
                    </div>
                    <div class="stat-card" style="display:block;">
                       <strong>📑 Clinical Summary:</strong> Condensed views of long patient histories for morning rounds.
@@ -393,11 +425,17 @@
                 <div class="section-header">🌍 Chennai Demo: Sample Scenarios</div>
                 <div class="result-card" style="background: rgba(16,185,129,0.05); border: 1px dashed var(--primary); font-size:12px;">
                    <strong>Scen. 1: Dengue Recovery</strong> -> Go to Clinical Summary -> Load <code>CH-002_Priya_Dengue.txt</code>.<br><br>
-                   <strong>Scen. 2: Post-CABG Rehab</strong> -> Go to Patient Chat -> Attach <code>CH-003_Arjun_Cardiac.txt</code> -> Ask: <em>"What is the cardiac rehab plan?"</em>.
+                   <strong>Scen. 2: Post-CABG Rehab</strong> -> Go to <strong>Clinical Intelligence Hub</strong> -> Attach <code>CH-003_Arjun_Cardiac.txt</code> -> Ask: <em>"What is the cardiac rehab plan?"</em>.
+                </div>
+
+                <div class="section-header">🔐 Secure Hub Access</div>
+                <div class="result-card" style="font-size:11px; background:rgba(0,0,0,0.2); border: 1px solid var(--primary);">
+                   <strong>Physician (Full Access):</strong> <code>dr.heart@hospital.com</code> / <code>password123</code><br>
+                   <strong>Patient (Restricted):</strong> <code>mahesh@hospital.com</code> / <code>password123</code>
                 </div>
                 
                 <div style="margin-top:20px; text-align:center; font-size:10px; color:var(--text-3);">
-                   v2.4 • Chennai Medical Center Intelligence • © 2026 HealthEase
+                   v2.4 • Clinical Intelligence Platform • © 2026 HealthEase
                 </div>
              </div>
           </div>
@@ -409,20 +447,80 @@
   const API = 'http://localhost:8082';
   let token = localStorage.getItem('hc_token') || null;
 
+  const decodeToken = (t) => {
+    try { return JSON.parse(atob(t.split('.')[1])); } catch { return null; }
+  };
+
+  window.autoPopulateUser = () => {
+    const sel = document.getElementById('user-selector').value;
+    const email = document.getElementById('email');
+    const pass = document.getElementById('password');
+    if (sel === 'physician') {
+      email.value = 'doctor@health.demo';
+      pass.value = 'doctor-pass';
+    } else if (sel === 'patient') {
+      email.value = 'mahesh@hospital.com';
+      pass.value = 'password123';
+    }
+  };
+
   const updateAuthUI = () => {
     const status = document.getElementById('auth-status');
     const loginBtn = document.getElementById('login-btn');
     const logoutBtn = document.getElementById('logout-btn');
+    const selector = document.getElementById('user-selector');
+    const emailField = document.getElementById('email');
+    const passField = document.getElementById('password');
+    
     if (token) {
-      status.innerText = 'Authenticated (Dr. Heart)';
+      if (selector) selector.disabled = true;
+      if (emailField) emailField.disabled = true;
+      if (passField) passField.disabled = true;
+      
+      const payload = decodeToken(token);
+      const role = payload.role || 'patient';
+      const isPhysician = (role === 'physician');
+      const name = payload.name || 'User';
+
+      status.innerText = `Authenticated (${name})`;
       status.style.color = 'var(--primary)';
       loginBtn.style.display = 'none';
       logoutBtn.style.display = 'block';
+
+      // 🔐 RBAC: Toggle visibility
+      document.getElementById('ttab-revenue').style.display = isPhysician ? 'flex' : 'none';
+      document.getElementById('ttab-metrics').style.display = isPhysician ? 'flex' : 'none';
+      document.getElementById('ttab-summary').style.display = isPhysician ? 'flex' : 'none';
+      
+      // Sidebar nav items
+      document.querySelectorAll('.nav-item').forEach(n => {
+        const label = n.innerText.toLowerCase();
+        if (label.includes('revenue') || label.includes('metrics') || label.includes('summary')) {
+           n.style.display = isPhysician ? 'flex' : 'none';
+        }
+      });
+
+      // Update AI Persona greeting
+      const aiGreeting = document.getElementById('ai-greeting');
+      if (aiGreeting) {
+         aiGreeting.innerText = `👋 Welcome, ${name}.`;
+      }
+
+      if (!isPhysician) switchTab('chat');
+
     } else {
       status.innerText = 'Not authenticated';
       status.style.color = 'var(--text-2)';
       loginBtn.style.display = 'block';
       logoutBtn.style.display = 'none';
+      
+      if (selector) selector.disabled = false;
+      if (emailField) emailField.disabled = false;
+      if (passField) passField.disabled = false;
+      
+      // Default hide summaries on logout, but keep main dashboards for navigation
+      const tSummary = document.getElementById('ttab-summary');
+      if (tSummary) tSummary.style.display = 'none';
     }
   };
 
@@ -457,6 +555,20 @@
   document.getElementById('logout-btn').onclick = () => {
     token = null;
     localStorage.removeItem('hc_token');
+    
+    // Clear chat window history
+    const chatMsgs = document.getElementById('chat-messages');
+    if (chatMsgs) {
+       chatMsgs.innerHTML = `
+          <div class="msg ai">
+             <div class="msg-bubble" style="line-height:1.7;">
+                <div id="ai-greeting" style="font-size:15px; font-weight:700; color:var(--primary); margin-bottom:8px;">👋 Welcome, Doctor.</div>
+                I am your <strong>HealthEase Clinical Assistant</strong>. My reasoning engine is active and supports voice-to-text. How can I assist you today?
+             </div>
+          </div>
+       `;
+    }
+
     showToast('Secure medical session ended.');
     updateAuthUI();
   };
@@ -485,14 +597,18 @@
     console.log("HealthEase AI: Voice states reset.");
   }
 
-  if (recognition) {
-    recognition.continuous = false;
-    recognition.interimResults = false;
+   if (recognition) {
+    recognition.continuous = true;
+    recognition.interimResults = true;
     recognition.lang = 'en-US';
+
+    let finalTranscript = '';
 
     recognition.onstart = () => {
       isRecording = true;
+      finalTranscript = '';
       document.getElementById('mic-btn').style.borderColor = 'var(--primary)';
+      document.getElementById('mic-btn').classList.add('loading-pulse');
       document.getElementById('voice-status').style.height = '20px';
       document.getElementById('mic-icon').innerText = '🟥';
     };
@@ -500,47 +616,53 @@
     recognition.onend = () => {
       isRecording = false;
       document.getElementById('mic-btn').style.borderColor = 'var(--border)';
+      document.getElementById('mic-btn').classList.remove('loading-pulse');
       document.getElementById('voice-status').style.height = '0';
       document.getElementById('mic-icon').innerText = '🎤';
+      
+      // If we have text and weren't just waiting for a 'yes/no', send it
+      if (finalTranscript.trim() && !voiceWaitingForConfirm) {
+        const input = document.getElementById('prompt-input');
+        input.value = finalTranscript.trim();
+        isVoiceInput = true; 
+        showToast(`Processing Voice Command...`);
+        setTimeout(() => document.getElementById('send-btn').click(), 400);
+      }
     };
 
     recognition.onresult = (event) => {
-      let transcript = "";
+      let interimTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) transcript += event.results[i][0].transcript;
+        const transcriptChunk = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += transcriptChunk;
+        } else {
+          interimTranscript += transcriptChunk;
+        }
       }
-      transcript = transcript.trim().toLowerCase();
-      if (!transcript) return;
       
-      console.log("Recognized:", transcript);
+      const currentFullText = (finalTranscript + interimTranscript).trim().toLowerCase();
+      if (!currentFullText) return;
 
-      // Emergency Stop
-      if (transcript.includes("stop") || transcript.includes("be quiet") || transcript.includes("shut up") || transcript.includes("cancel")) {
+      // Real-time Visual Feedback in textarea
+      document.getElementById('prompt-input').value = currentFullText;
+
+      // Emergency Stop Detection (Immediate)
+      if (currentFullText.includes("stop") || currentFullText.includes("cancel") || currentFullText.includes("be quiet")) {
         window.speechSynthesis.cancel();
+        recognition.stop();
         resetVoiceStates();
         return;
       }
-
-      // Voice Read-back Confirmation
-      if (voiceWaitingForConfirm) {
-        if (transcript.includes("yes") || transcript.includes("yeah") || transcript.includes("sure") || transcript.includes("read")) {
-           speak(currentResponseToRead);
-        }
-        voiceWaitingForConfirm = false;
-        return;
-      }
-
-      // Clinical Query
-      const input = document.getElementById('prompt-input');
-      input.value = transcript;
-      isVoiceInput = true; 
-      showToast(`Processing Voice: "${transcript}"`);
-      setTimeout(() => document.getElementById('send-btn').click(), 200);
     };
     
     recognition.onerror = (e) => {
       console.error("Speech Recognition Error:", e.error);
-      resetVoiceStates();
+      if (e.error !== 'no-speech') {
+        showToast(`Voice Error: ${e.error}`);
+        resetVoiceStates();
+        recognition.stop();
+      }
     };
   }
 
@@ -643,11 +765,8 @@
       if (data.result) {
         addMessage('ai', data.result);
         if (currentTurnIsVoice) {
-          currentResponseToRead = data.result;
-          voiceWaitingForConfirm = true;
-          isVoiceInput = false; // Reset for next iteration
-          speak("Clinical analysis complete. Would you like me to read the summary out loud?");
-          setTimeout(() => { if (!isRecording && voiceWaitingForConfirm) recognition.start(); }, 3500);
+          isVoiceInput = false;
+          speak("Clinical analysis is complete. You can use the volume icon in the message bubble to read the full report out loud.");
         }
       } else {
         addMessage('ai', 'Error: Failed to process request.');
@@ -673,35 +792,53 @@
     if (summaryFileBuffer) combinedContent += `[Clinical Record File Content]:\n${summaryFileBuffer}\n\n`;
     if (text) combinedContent += `[Doctor's Additional Notes]:\n${text}`;
     
-    // UI Feedback
+    // UI Feedback: Clear previous result and show active reasoning state
     const originalText = btn.innerText;
-    btn.innerHTML = '🧪 <span style="letter-spacing:1px">ANALYZING PATIENT DATA...</span>';
+    btn.innerHTML = '🧪 <span style="letter-spacing:1px">ANALYZING DATA...</span>';
     btn.disabled = true;
     btn.style.background = "var(--amber)"; 
     btn.style.opacity = "1";
 
-    display.innerHTML = '<div style="text-align:center;padding-top:50px;color:var(--text-3)" class="loading-pulse">Consulting HealthEase Clinical Reasoning Engine...</div>';
+    display.innerHTML = `
+      <div style="text-align:center;padding-top:100px;">
+        <div class="loading-pulse" style="color:var(--primary); font-size:14px; font-weight:600;">Consulting Clinical Reasoning Node...</div>
+        <div style="font-size:10px; color:var(--text-3); margin-top:8px;">Analyzing ${summaryFileBuffer ? 'attached record' : 'manual notes'}...</div>
+      </div>
+    `;
+    document.getElementById('summary-actions').style.display = 'none';
     
     try {
+      console.log("HealthEase AI: Initiating Clinical Summary...");
       const resp = await fetch(`${API}/api/llm/query`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ prompt: `Please provide a comprehensive clinical summary integrating the provided record and doctor's notes: ${combinedContent}` })
+        body: JSON.stringify({ prompt: `Please provide a detailed clinical summary for the following context: ${combinedContent}` })
       });
+      
+      if (!resp.ok) throw new Error(`HTTP Error ${resp.status}`);
+      
       const data = await resp.json();
       
       if (data.result) {
         const html = data.result.replace(/\n/g, '<br/>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         display.innerHTML = `<div class="result-card" style="line-height:1.7;">${html}</div>`;
+        document.getElementById('summary-actions').style.display = 'flex';
+      } else {
+        display.innerHTML = '<div class="result-card" style="color:var(--amber); text-align:center;">AI returned an empty analysis. Please try rephrasing your notes or re-uploading the file.</div>';
       }
     } catch (e) {
+      console.error("Clinical Summary Error:", e);
       showToast('Summarization service unavailable.');
-      display.innerHTML = '<div style="text-align:center;padding-top:50px;color:var(--amber)">Service unavailable. Please check backend status.</div>';
+      display.innerHTML = `
+        <div class="result-card" style="border-left-color:var(--amber); text-align:center;">
+           <div style="color:var(--amber); font-weight:700;">⚠️ Summary Engine Unavailable</div>
+           <div style="font-size:11px; margin-top:5px;">Check if the backend and LLM containers are running correctly.</div>
+        </div>
+      `;
     } finally {
-      // Restore button state
       btn.innerText = originalText;
       btn.disabled = false;
-      btn.style.background = ""; // Revert to gradient class
+      btn.style.background = ""; 
       btn.style.opacity = "1";
       btn.style.cursor = "pointer";
     }
@@ -818,7 +955,7 @@
        else n.classList.remove('active');
     });
 
-    if (name === 'revenue') {
+    if (name === 'revenue' || name === 'metrics') {
        fetchClinicStats();
     }
   }
@@ -912,6 +1049,59 @@
       }
     });
   }, 1000);
+
+  // Summary Actions (Copy, Export, Print)
+  window.copySummary = () => {
+    const text = document.getElementById('summary-result').innerText;
+    if (!text || text.includes('Result will appear here')) return showToast('No report to copy.');
+    navigator.clipboard.writeText(text).then(() => showToast('Medical summary copied to clinical clipboard.'));
+  };
+
+  window.downloadSummary = () => {
+    const text = document.getElementById('summary-result').innerText;
+    if (!text || text.includes('Result will appear here')) return showToast('No report to export.');
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Clinical_Summary_${new Date().toISOString().split('T')[0]}.txt`;
+    a.click();
+    showToast('Clinical report exported as text.');
+  };
+
+  window.printSummary = () => {
+    const content = document.getElementById('summary-result').innerHTML;
+    if (!content || content.includes('Result will appear here')) return showToast('No report to print.');
+    const win = window.open('', '', 'width=800,height=900');
+    win.document.write(`
+      <html>
+        <head>
+          <title>Clinical Summary - HealthEase AI</title>
+          <style>
+            body { font-family: -apple-system, system-ui; padding: 40px; line-height: 1.6; color: #111; }
+            .report-header { border-bottom: 2px solid #10b981; padding-bottom: 20px; margin-bottom: 30px; }
+            .report-footer { margin-top: 50px; font-size: 0.8em; color: #666; border-top: 1px solid #ddd; padding-top: 20px; }
+            h3 { color: #10b981; margin-top: 0; }
+            strong { color: #000; }
+          </style>
+        </head>
+        <body>
+          <div class="report-header">
+            <h3>🏥 HEALTH INTELLIGENCE SUMMARY</h3>
+            <p>Generated by HealthEase Clinical Reasoning Node<br>Date: ${new Date().toLocaleString()}</p>
+          </div>
+          <div>${content}</div>
+          <div class="report-footer">
+            <p><strong>Clinical Disclaimer:</strong> This AI-generated brief is for clinical decision support ONLY. Final diagnosis must be verified by the attending physician.</p>
+            <p>© 2026 HealthEase Clinical Hub</p>
+          </div>
+        </body>
+      </html>
+    `);
+    win.document.close();
+    win.print();
+  };
+
 </script>
 </body>
 </html>

@@ -1,0 +1,28 @@
+Laboratory Name
+NABL Accredited (if applicable)
+
+Patient Name:
+Age / Gender:
+Lab ID:
+Referring Doctor:
+Date:
+
+Test Conducted:
+- CBC / LFT / RFT / Lipid Profile
+
+Results:
+- Hemoglobin:
+- WBC:
+- Platelets:
+
+Reference Range:
+- Mention normal values
+
+Interpretation:
+- Within normal limits / Abnormal findings
+
+Comments:
+- Clinical correlation advised
+
+Authorized Signatory:
+Lab Technician / Pathologist
