@@ -1,16 +1,16 @@
 services:
   frontend-hc:
-    build: ./frontend
+    build: ./frontend-v2
     container_name: healthcare-frontend
     ports:
-      - "${UI_PORT:-4302}:4300"
+      - "${UI_PORT:-4302}:4302"
     environment:
-      - API_URL=http://localhost:${API_PORT:-8082}
+      - API_URL=http://healthcare-api:8082
     depends_on:
       api-hc:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4300/healthz"]
+      test: ["CMD", "curl", "-f", "http://localhost:4302/"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -111,16 +111,15 @@ services:
       retries: 3
 
   grafana-hc:
-    image: grafana/grafana:11.1.0
+    image: grafana/grafana:latest
     container_name: healthcare-grafana
-    environment:
-      GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
-      GF_SECURITY_ALLOW_EMBEDDING: "true"
     ports:
-      - "${GRAFANA_PORT:-3303}:3000"
+      - "3303:3000"
+    environment:
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/provisioning/dashboards/performance.json
     volumes:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
     depends_on:

@@ -121,16 +121,16 @@ app.listen(cfg.apiPort, async () => {
 
       logger.info("Initializing Masked Clinical Seed Data...");
       const samples = [
-        { date: new Date(), patient_id: "CH-MAH-001", masked_name: maskPII("Mahesh"), age: 52, diagnosis: "Type 2 Diabetes (HbA1c: 8.4)", icd10: "E11.9", revenue: 4500.00, efficiency_score: 85, claim_status: "Accepted" },
-        { date: new Date(), patient_id: "CH-PRI-002", masked_name: maskPII("Priya"), age: 34, diagnosis: "Post-Viral Dengue Recovery", icd10: "A90", revenue: 12500.00, efficiency_score: 92, claim_status: "Processing" },
-        { date: new Date(), patient_id: "CH-ARJ-003", masked_name: maskPII("Arjun"), age: 68, diagnosis: "Post-CABG Cardiac Rehab", icd10: "Z95.1", revenue: 25000.00, efficiency_score: 98, claim_status: "Accepted" },
-        { date: new Date(), patient_id: "CH-ANI-004", masked_name: maskPII("Anitha"), age: 6, diagnosis: "Pediatric Wellness", icd10: "Z76.2", revenue: 1200.00, efficiency_score: 99, claim_status: "Accepted" },
-        { date: new Date(), patient_id: "CH-KAV-005", masked_name: maskPII("Kavitha"), age: 45, diagnosis: "Acute Gastroenteritis", icd10: "A09", revenue: 6800.00, efficiency_score: 90, claim_status: "Pending" },
-        { date: new Date(), patient_id: "CH-SIV-006", masked_name: maskPII("Siva"), age: 59, diagnosis: "CKD Stage III", icd10: "N18.3", revenue: 8900.00, efficiency_score: 87, claim_status: "Accepted" },
-        { date: new Date(), patient_id: "CH-DEE-007", masked_name: maskPII("Deepa"), age: 29, diagnosis: "Asthma Exacerbation", icd10: "J45.901", revenue: 3400.00, efficiency_score: 95, claim_status: "Accepted" },
-        { date: new Date(), patient_id: "CH-RAM-008", masked_name: maskPII("Raman"), age: 72, diagnosis: "Knee Osteoarthritis", icd10: "M17.0", revenue: 5600.00, efficiency_score: 88, claim_status: "Processing" },
-        { date: new Date(), patient_id: "CH-MEE-009", masked_name: maskPII("Meera"), age: 28, diagnosis: "Antenatal Care", icd10: "Z34.03", revenue: 2400.00, efficiency_score: 96, claim_status: "Accepted" },
-        { date: new Date(), patient_id: "CH-GOP-010", masked_name: maskPII("Gopinath"), age: 64, diagnosis: "Ischemic Heart Disease", icd10: "I25.1", revenue: 18500.00, efficiency_score: 94, claim_status: "Accepted" }
+        { date: new Date(), patient_id: "CH-MAH-001", name: "Mahesh", age: 52, diagnosis: "Type 2 Diabetes (HbA1c: 8.4%)", icd10: "E11.9", revenue: 4500.00, efficiency_score: 85, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-PRI-002", name: "Priya", age: 34, diagnosis: "Post-Viral Dengue Recovery", icd10: "A90", revenue: 12500.00, efficiency_score: 92, claim_status: "Processing" },
+        { date: new Date(), patient_id: "CH-ARJ-003", name: "Arjun", age: 68, diagnosis: "Post-CABG Cardiac Rehab", icd10: "Z95.1", revenue: 25000.00, efficiency_score: 98, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-ANI-004", name: "Anitha", age: 6, diagnosis: "Pediatric Wellness", icd10: "Z76.2", revenue: 1200.00, efficiency_score: 99, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-KAV-005", name: "Kavitha", age: 45, diagnosis: "Acute Gastroenteritis", icd10: "A09", revenue: 6800.00, efficiency_score: 90, claim_status: "Pending" },
+        { date: new Date(), patient_id: "CH-SIV-006", name: "Siva", age: 59, diagnosis: "CKD Stage III", icd10: "N18.3", revenue: 8900.00, efficiency_score: 87, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-DEE-007", name: "Deepa", age: 29, diagnosis: "Asthma Exacerbation", icd10: "J45.901", revenue: 3400.00, efficiency_score: 95, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-RAM-008", name: "Raman", age: 72, diagnosis: "Knee Osteoarthritis", icd10: "M17.0", revenue: 5600.00, efficiency_score: 88, claim_status: "Processing" },
+        { date: new Date(), patient_id: "CH-MEE-009", name: "Meera", age: 28, diagnosis: "Antenatal Care", icd10: "Z34.03", revenue: 2400.00, efficiency_score: 96, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-GOP-010", name: "Gopinath", age: 64, diagnosis: "Ischemic Heart Disease", icd10: "I25.1", revenue: 18500.00, efficiency_score: 94, claim_status: "Accepted" }
       ];
       await collection.insertMany(samples);
       logger.info(`Successfully seeded ${samples.length} clinical records (PII Masked).`);

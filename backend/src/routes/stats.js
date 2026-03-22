@@ -73,11 +73,19 @@ router.get("/", async (req, res) => {
     const totalRevenue = revenueStats[0]?.total || 0;
     const avgEfficiency = Math.round(revenueStats[0]?.avgEfficiency || 0);
 
+    // Aggregated masking for patient privacy
+    const processedRecords = records.map(r => {
+      if (role !== "physician" && r.name && r.patient_id !== email.split('@')[0].toUpperCase()) {
+         return { ...r, name: r.name.charAt(0) + "****" + r.name.charAt(r.name.length - 1) };
+      }
+      return r;
+    });
+
     res.json({
       total_records: count,
       total_revenue: totalRevenue,
       avg_efficiency: avgEfficiency,
-      recent_records: records
+      recent_records: processedRecords
     });
   } catch (err) {
     console.error(`[DB ERROR] Overview session failed: ${err.message}`);
