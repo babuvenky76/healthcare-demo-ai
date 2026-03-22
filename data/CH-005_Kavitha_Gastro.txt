@@ -1,0 +1,21 @@
+[CLINICAL SCENARIO: Acute Gastroenteritis / IV Rehydration]
+[NAVIGATION: HealthEase AI Chat / 📎 Attach Button]
+
+PATIENT: Kavitha Selvaraj
+ID: CH-KAV-005
+LOCATION: Anna Nagar, Chennai
+DIAGNOSIS: Acute Gastroenteritis (Dehydrated)
+
+SUBJECTIVE: 
+3-day history of profuse watery diarrhea and vomiting (6-8 times/day). Patient attributes to 'street food' from Anna Nagar East. 
+OBJECTIVE: 
+- BP: 94/60 mmHg (Orthostatic Hypotension +)
+- Skin Turgor: Reduced
+- Mucosa: Dry
+- Temp: 101.2 F
+
+PLAN: 
+1. Admitted for IV Fluid resuscitation (NS 1L over 2h).
+2. Start Ciprofloxacin 500mg BID and Metronidazole if symptoms do not improve.
+3. Oral Rehydration Therapy (ORS) started.
+Observation: Discharged only after a 24-hour symptom-free period.

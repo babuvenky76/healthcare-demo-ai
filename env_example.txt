@@ -1,29 +1,110 @@
+# --- GLOBAL CONFIGURATION ---
+
+# Environment mode: 'local', 'development', 'staging' or 'production'
+# MANDATORY | Default: local
 APP_ENV=local
+
+# Logging level: 'DEBUG', 'INFO', 'WARNING', 'ERROR'
+# OPTIONAL | Default: INFO
 LOG_LEVEL=INFO
 
-# Frontend
+# --- FRONTEND (Next.js/React) ---
+
+# Port where the web application will be accessible
+# MANDATORY | Example: 4302
 UI_PORT=4302
 
-# Node API
+# --- BACKEND API (Node.js) ---
+
+# Port for the healthcare-backend API service
+# MANDATORY | Example: 8082
 API_PORT=8082
-MONGO_URL=mongodb://healthcare-mongo:27017/healthcaredemo
+
+# MongoDB connection string
+# MANDATORY | Example: mongodb://healthcare-mongo:27017/healthcaredemo
+MONGO_URL=mongodb://<host>:<port>/<database_name>
+
+# Exposed port for MongoDB external access
+# OPTIONAL | Example: 27019
 MONGO_PORT=27019
-JWT_SECRET=changeme-hc-jwt
+
+# Secret key for JWT authentication
+# MANDATORY | Use a secure random string
+JWT_SECRET=<your_jwt_secret_here>
+
+# Allowed CORS origin for the backend
+# MANDATORY | Example: http://localhost:4302
 CLIENT_ORIGIN=http://localhost:4302
 
-# LLM service (FastAPI + LangChain)
+# --- LLM REASONING ENGINE (FastAPI + LangChain) ---
+
+# The external port for the AI reasoning service itself
+# This port stays the same regardless of which LLM provider (Ollama/LM Studio) you use.
+# MANDATORY | Example: 8102
 LLM_API_PORT=8102
+
+# LLM Provider: 'ollama', 'openai', 'anthropic', 'gemini', 'lmstudio'
+# MANDATORY | Default: ollama | 'lmstudio' and 'ollama' are local; others are cloud-based
 LLM_PROVIDER=ollama
+
+# The specific model name loaded in your provider
+# MANDATORY | Examples: llama3 (Ollama/LMStudio), gpt-4o (OpenAI)
 LLM_MODEL=llama3
-LLM_BASE_URL=http://healthcare-ollama:11434
+
+# Base URL for the LLM provider service
+# MANDATORY for local providers
+# - For Ollama default: http://localhost:11434
+# - For LM Studio default: http://localhost:1234/v1
+# Example: http://healthcare-ollama:11434
+LLM_BASE_URL=http://<host>:<port>
+
+# API Key or Token for accessing the LLM model
+# MANDATORY for cloud vendors | OPTIONAL for local instances
+# Example: sk-proj-xxxxxxxxxxxxxxxx
+LLM_API_KEY=<your_api_key_or_token_here>
+
+# Internal communication URL (Service Discovery)
+# MANDATORY | Example: http://healthcare-llm:8100
 LLM_SERVICE_URL=http://healthcare-llm:8100
+
+# Global generation timeout in seconds
+# OPTIONAL | Default: 60
 LLM_TIMEOUT_S=60
 
-# Observability
+# --- ADVANCED AI REASONING PARAMETERS ---
+
+# Tracking identifier for logging purposes
+# OPTIONAL | Example: healthcare-reasoner-v1
+TAI_MODEL_ID=healthcare-reasoner-v1
+
+# Context and token limitations for medical logic
+# OPTIONAL | Defaults indicated
+TAI_MAX_HISTORY_MESSAGES=4
+TAI_MAX_MESSAGE_WORDS=180
+MAX_TOKENS=4000
+
+# Advanced timeout settings for streaming and requests
+# OPTIONAL | Unit: Seconds
+TAI_STREAM_TIMEOUT_SECONDS=240
+TAI_REQUEST_TIMEOUT_SECONDS=240
+
+# --- OBSERVABILITY & MONITORING ---
+
+# Prometheus metrics port
+# OPTIONAL | Example: 9093
 PROM_PORT=9093
+
+# Grafana dashboard port
+# OPTIONAL | Example: 3303
 GRAFANA_PORT=3303
 
-# Logic parameters
-CLINIC_NAME="HealthEase Premium Clinic"
-DEMO_USER_EMAIL=doctor@health.demo
-DEMO_USER_PASSWORD=doctor-pass
+# --- HEALTHCARE LOGIC PARAMETERS ---
+
+# Clinic Display Name
+# OPTIONAL | Example: "HealthEase Premium Clinic"
+CLINIC_NAME="<clinic_name>"
+
+# Demo user credentials
+# OPTIONAL
+DEMO_USER_EMAIL=<email@domain.com>
+DEMO_USER_PASSWORD=<password>

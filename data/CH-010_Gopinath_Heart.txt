@@ -1,0 +1,26 @@
+[CLINICAL SCENARIO: Post-Stent / Ischemic Heart Disease]
+[NAVIGATION: HealthEase AI Chat / 📎 Attach Button]
+
+PATIENT: Gopinath Krishna
+ID: CH-GOP-010
+LOCATION: Velachery, Chennai
+DIAGNOSIS: Ischemic Heart Disease (Post-DES Stent Placed 3 Months Ago)
+
+SURGERY: PCI to LAD (Left Anterior Descending) Artery.
+FOLLOW-UP: 3 Months Post-Procedure.
+
+CURRENT STATUS: 
+Patient reports no further angina. Exercising on treadmill 25 minutes at 4km/h. 
+MEDICINES: 
+- Prasugrel 10mg
+- Aspirin 75mg
+- Rosuvastatin 20mg
+- Ramipril 2.5mg
+
+VITALS: 
+BP: 114/74 mmHg (Excellent Control)
+HR: 66 bpm (Stable)
+
+PLAN: 
+Continue dual antiplatelet therapy (DAPT) for another 9 months. Re-check Lipid Profile and Serum Creatinine (Creatinine 0.9). 
+Instruction: Avoid heavy exertion (> 10kg) and ensure regular hydration during Chennai summer humidity.

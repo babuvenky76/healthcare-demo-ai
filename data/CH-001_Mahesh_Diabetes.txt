@@ -1,0 +1,18 @@
+[CLINICAL SCENARIO: Chennai Lifestyle - T2D Management]
+[NAVIGATION: HealthEase AI Chat / 📎 Attach Button]
+
+PATIENT: Mahesh Kumar
+ID: CH-MAH-001
+LOCATION: T. Nagar, Chennai
+DIAGNOSIS: Type 2 Diabetes Mellitus
+LATEST HBA1C: 8.4%
+
+NOTES:
+Patient presents for quarterly review. Reports consistent intake of rice-heavy meals (Sambar Rice/Curd Rice). Physical activity is limited to 15-minute evening walks at Panagal Park. 
+Current Meds: Metformin 500mg (Morning/Night).
+Complaints: Mild numbness in bilateral great toes (Early Neuropathy?).
+
+PLAN: 
+1. Titrate Metformin to 1000mg BID.
+2. Refer to Chennai Podiatry for diabetic foot screening.
+3. Replace white rice with millets for dinner.

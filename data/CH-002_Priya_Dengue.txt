@@ -1,0 +1,21 @@
+[CLINICAL SCENARIO: Post-Monsoon Dengue Recovery]
+[NAVIGATION: Clinical Summary Tab / 📁 Load File Button]
+
+PATIENT: Priya Sundaram
+ID: CH-PRI-002
+LOCATION: Velachery, Chennai
+DIAGNOSIS: Dengue Fever - Recovery Stage
+
+Vitals on Admission (3 days ago):
+- Temp: 103.4 F
+- Platelets: 42,000 (Critical)
+- BP: 100/70 mmHg
+
+Current Status (Day 7 post-symptom):
+- Temp: 98.6 F (Afeebrile for 48h)
+- Platelets: 105,000 (Rising)
+- Skin: Petechiae resolving on lower limbs.
+- Intake: Good oral hydration; tolerating soft diet (Congee).
+
+SUMMARY NOTES:
+Patient was admitted during the peak seasonal monsoon surge in Chennai. Managed with aggressive IV fluid (NS) and antipyretics for high fever. No bleeding manifestations (gums/epistaxis) noted. Discharging today with instructions to follow up with CBC/Platelet count in 3 days.

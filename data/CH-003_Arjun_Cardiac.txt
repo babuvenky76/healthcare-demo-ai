@@ -1,0 +1,22 @@
+[CLINICAL SCENARIO: Post-CABG Cardiac Rehab / Apollo Protocol]
+[NAVIGATION: HealthEase AI Chat / 📎 Attach Button]
+
+PATIENT: Arjun Venkat
+ID: CH-ARJ-003
+LOCATION: Adyar, Chennai
+PROCEDURE: CABG (Coronary Artery Bypass Graft) - 4 Weeks Post-Op
+HOSPITAL: Apollo Greams Road, Chennai Ref.
+
+CURRENT STATUS:
+Patient reports mild incision pain in the sternal area during deep inspiration. He has started walking 15-20 minutes daily in the morning in Adyar. 
+Medications: 
+- Aspirin 75mg QD
+- Atorvastatin 40mg HS
+- Metoprolol 25mg BID
+
+BP Status: 110/70 mmHg
+EF Status: 45% (Last Echo)
+
+REHAB PLAN:
+Continue deep breathing exercises using incentive spirometry. Avoid lifting weights > 5kg for another 4 weeks. Refer to cardiac dietitian to adjust salt intake in South Indian cuisine. 
+Next Follow-up: 6 weeks post-op for Stress Thallium test.

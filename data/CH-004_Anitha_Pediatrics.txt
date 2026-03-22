@@ -1,0 +1,19 @@
+[CLINICAL SCENARIO: Pediatric Wellness & Vaccination]
+[NAVIGATION: Clinical Summary Tab / 📁 Load File Button]
+
+PATIENT: Anitha Ramesh (Infant)
+ID: CH-ANI-004
+LOCATION: Mylapore, Chennai
+PARENT: Ramesh Srinivasan
+
+VACCINATION HISTORY:
+- BCG, HepB: At birth (Birth Weight: 3.2kg)
+- OPV-0, RotaV-1: 6 weeks (Current Weight: 4.5kg)
+- Pentaxim (DTaP/IPV/Hib): 10 weeks (Completed)
+
+CURRENT VISIT:
+6 months old well-baby check. 
+Health Status: Feeding normally (Exclusive breastfed). No cough or cold.
+Phys Exam: Growth milestones consistent with age. Sitting with support. 
+Plan: Administer OPV-3, RotaV-3, and start introducing semi-solid foods (Idli/Moong Dal). 
+Follow-up: 9 months for Measles vaccine.

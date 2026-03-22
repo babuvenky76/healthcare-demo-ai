@@ -1,0 +1,26 @@
+[CLINICAL SCENARIO: G2P1 Antenatal Care - 28 Weeks]
+[NAVIGATION: Clinical Summary Tab / 📁 Load File Button]
+
+PATIENT: Meera Ganapathy
+ID: CH-MEE-009
+LOCATION: Madipakkam, Chennai
+DIAGNOSIS: G2P1 (28 Weeks Antenatal Check-up)
+
+GESTATION: 28 Weeks 2 Days (By Scan)
+WEIGHT: 68 kg (Weight gain: 8.5kg total)
+BP: 110/70 mmHg
+FHR: 145 bpm, regular
+
+LABS: 
+- Hb: 10.4 (Low - Anemic)
+- GTT (75g): 135 at 2h (Normal < 140)
+- VDRL/HIV: Non-reactive
+
+CLINICAL NOTES: 
+Patient reports third-trimester fatigue and mild low-back ache. Fundal height corresponds to 28 weeks. Cephalic presentation. Normal movement history. 
+
+PLAN: 
+1. Ferro-Ascorbate 100mg QD.
+2. Calcium Carbonate 500mg BID.
+3. Schedule 3D Scan for 32 weeks (Growth scan/Doppler).
+Advice: Tetanus Toxoid Booster administered 2 weeks ago.

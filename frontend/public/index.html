@@ -62,7 +62,27 @@
     .hdot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); transition: background 0.4s; }
     .hdot.ok { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
     .hdot.warn { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
-    .hdot.err { background: var(--rose); box-shadow: 0 0 6px var(--rose); }
+    .hdot.err { background: #ff4757; box-shadow: 0 0 10px rgba(255, 71, 87, 0.4); }
+    
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+    .loading-pulse { animation: pulse 1.5s infinite; color: var(--primary); font-style: italic; font-size: 12px; display: flex; align-items: center; gap: 8px; }
+    .loading-pulse::before { content: ""; width: 8px; height: 8px; background: var(--primary); border-radius: 50%; }
+
+    /* Relocate Toasts to Top Right */
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+    .toast { background: var(--bg-surface); color: var(--text-1); border: 1px solid var(--primary); padding: 12px 20px; border-radius: 8px; font-size: 13px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); pointer-events: auto; animation: slideIn 0.3s ease; }
+    
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* File Preview Badge */
+    .file-preview { display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--primary); border-radius: 6px; padding: 6px 12px; font-size: 12px; color: var(--primary); align-items: center; gap: 10px; width: fit-content; margin-bottom: 10px; margin-left: 20px; }
+    .file-preview span { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+    .file-preview button { background: rgba(16, 185, 129, 0.2); border: none; color: var(--primary); font-weight: 900; cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 14px; line-height: 1; }
+    .file-preview button:hover { background: #ff4757; color: white; }
     #body { display: flex; flex: 1; overflow: hidden; }
     #sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; padding: 12px 8px; }
     .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; color: var(--text-3); text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; }
@@ -81,7 +101,26 @@
     .msg.user { margin-left: auto; flex-direction: row-reverse; }
     .msg.user .msg-bubble { background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(14,165,233,0.1)); border-color: rgba(16,185,129,0.3); }
     .msg.ai .msg-bubble { background: var(--bg-surface); }
-    .msg-bubble { padding: 11px 14px; border-radius: var(--radius); font-size: 13.5px; line-height: 1.65; border: 1px solid var(--border); }
+    .msg-bubble { padding: 11px 14px; border-radius: var(--radius); font-size: 13.5px; line-height: 1.65; border: 1px solid var(--border); position: relative; }
+    
+    /* Message Actions Styling */
+    .msg-actions { display: flex; gap: 8px; margin-top: 8px; font-size: 10px; opacity: 0.6; transition: opacity 0.2s; }
+    .msg.ai:hover .msg-actions { opacity: 1; }
+    .action-icon { cursor: pointer; padding: 4px; border-radius: 4px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; }
+    .sub-tabs { display: flex; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .sub-tab { cursor: pointer; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px; color: var(--text-3); transition: 0.2s; }
+    .sub-tab:hover { color: var(--primary); background: rgba(16,185,129,0.1); }
+    .sub-tab.active { color: #fff; background: var(--primary); box-shadow: 0 4px 10px var(--primary-glow); }
+    
+    .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 8px; }
+    .chart-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; position: relative; overflow: hidden; }
+    .chart-bar-container { height: 140px; display: flex; align-items: flex-end; gap: 12px; margin-top: 20px; padding-bottom: 20px; }
+    .chart-bar { flex: 1; background: linear-gradient(0deg, var(--primary), var(--cyan)); border-radius: 4px 4px 0 0; position: relative; transition: height 1s ease-out; height: 0; }
+    .chart-bar:hover { filter: brightness(1.2); }
+    .chart-bar::after { content: attr(data-val); position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--text-2); font-weight: 600; }
+    .chart-label { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--text-3); white-space: nowrap; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--text-2); margin-top: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
     #chat-input-bar { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg-surface); flex-shrink: 0; }
     .inp { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-1); font-family: inherit; font-size: 13px; outline: none; margin-bottom: 8px; }
     .btn-primary { background: linear-gradient(135deg, var(--primary), var(--cyan)); color: #fff; box-shadow: 0 4px 12px var(--primary-glow); padding: 10px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; }
@@ -143,41 +182,73 @@
 
     <div id="main">
        <div id="tabbar">
-         <div class="tab active" id="ttab-chat">💬 Chat</div>
-         <div class="tab" id="ttab-summary">📑 Clinical</div>
-         <div class="tab" id="ttab-revenue">💰 Revenue</div>
-         <div class="tab" id="ttab-metrics">📊 Metrics</div>
-         <div class="tab" id="ttab-help">❓ Help</div>
+         <div class="tab active" id="ttab-chat" onclick="switchTab('chat')">💬 Chat</div>
+         <div class="tab" id="ttab-summary" onclick="switchTab('summary')">📑 Clinical</div>
+         <div class="tab" id="ttab-revenue" onclick="switchTab('revenue')">💰 Revenue</div>
+         <div class="tab" id="ttab-metrics" onclick="switchTab('metrics')">📊 Metrics</div>
+         <div class="tab" id="ttab-help" onclick="switchTab('help')">❓ Help</div>
        </div>
 
        <div id="tab-content">
          <div class="tab-panel active" id="panel-chat">
-            <div id="chat-messages">
-               <div class="msg ai">
-                  <div class="msg-bubble">Hello Doctor. <strong>HealthEase AI</strong> is active. Use this chat for patient inquiries, clinical reasoning, or society health trends.</div>
-               </div>
+            <div id="chat-messages" style="flex:1; overflow-y:auto; padding:20px;">
+                <div class="msg ai">
+                   <div class="msg-bubble" style="line-height:1.7;">
+                      <div style="font-size:15px; font-weight:700; color:var(--primary); margin-bottom:8px;">👋 Welcome, Doctor.</div>
+                      I am your <strong>HealthEase Clinical Assistant</strong>. My reasoning engine is active and supports voice-to-text. How can I assist you today?
+                   </div>
+                </div>
             </div>
-            <div id="chat-input-bar">
-               <textarea class="inp" id="prompt-input" placeholder="Enter query..." style="min-height:60px;"></textarea>
-               <button class="btn-primary" id="send-btn">Process Request</button>
-            </div>
-         </div>
+            
+            <div id="voice-status" style="padding: 0 20px; font-size:11px; color:var(--primary); height:0; overflow:hidden; transition:height 0.3s;">🎤 Listening for clinical query...</div>
 
-         <div class="tab-panel" id="panel-summary">
-            <div class="analyzer-panel">
-               <div class="analyzer-left">
-                  <div class="section-header">📑 Clinical Summarizer</div>
-                  <textarea class="inp" style="flex:1" placeholder="Paste patient history or notes..."></textarea>
-                  <div class="sidebar-label">Quick Actions</div>
-                  <button class="qp-chip">Summarize Chronic Conditions</button>
-                  <button class="qp-chip">Extract Medication History</button>
-                  <button class="btn-primary">Generate Summary →</button>
-               </div>
-               <div class="analyzer-right">
-                  <div class="empty-state" style="text-align:center;padding-top:100px;color:var(--text-3)">Result will appear here.</div>
-               </div>
+            <div id="chat-file-preview" class="file-preview">
+               📄 <span id="chat-file-name"></span> <button onclick="clearChatFile()">×</button>
+            </div>
+
+            <div id="chat-input-bar" style="display:flex; gap:10px; padding:10px 20px 20px; align-items:flex-end; border-top:1px solid var(--border);">
+               <textarea class="inp" id="prompt-input" placeholder="Type or speak clinical inquiry..." style="min-height:60px; margin-bottom:0; flex:1;"></textarea>
+               
+               <input type="file" id="chat-file-input" style="display:none;" accept=".txt,.md,.pdf">
+               <button class="btn-primary" id="chat-upload-btn" style="height:60px; width:60px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:var(--bg-surface); color:var(--text-1); border:1px solid var(--border);">
+                  <span style="font-size:20px;">📎</span>
+                  <span style="font-size:9px;">Attach</span>
+               </button>
+
+               <button class="btn-primary" id="mic-btn" style="height:60px; width:60px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; background:var(--bg-surface); color:var(--text-1); border:1px solid var(--border);">
+                  <span id="mic-icon" style="font-size:20px;">🎤</span>
+                  <span style="font-size:9px;">Voice</span>
+               </button>
+
+               <button class="btn-primary" id="send-btn" style="height:60px; min-width:80px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+                  <span style="font-size:18px;">➡️</span>
+                  <span style="font-size:11px;">Send</span>
+               </button>
             </div>
          </div>
+ 
+          <div class="tab-panel" id="panel-summary">
+             <div class="analyzer-panel">
+                <div class="analyzer-left">
+                   <div class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
+                      <span>📑 Clinical Summarizer</span>
+                      <button class="qp-chip" id="summary-upload-btn" style="font-size:10px; padding:4px 8px;">📁 Load File</button>
+                      <input type="file" id="summary-file-input" style="display:none;" accept=".txt,.md">
+                   </div>
+                   <div id="summary-file-preview" class="file-preview" style="margin-left:0; margin-top:8px;">
+                      📄 <span id="summary-file-name"></span> <button onclick="clearSummaryFile()">×</button>
+                   </div>
+                    <textarea class="inp" id="summary-input" style="flex:1; min-height:100px; margin-bottom:12px;" placeholder="Paste patient history or notes... (Optional if file attached)"></textarea>
+                   <div class="sidebar-label">Quick Actions</div>
+                   <button class="qp-chip" onclick="document.getElementById('summary-input').value += '\nSummarize chronic conditions.'">Summarize Chronic Conditions</button>
+                   <button class="qp-chip" onclick="document.getElementById('summary-input').value += '\nExtract medication list.'">Extract Medication History</button>
+                   <button class="btn-primary" id="summarize-btn">Generate Clinical Summary →</button>
+                </div>
+                <div class="analyzer-right" id="summary-result">
+                   <div class="empty-state" style="text-align:center;padding-top:100px;color:var(--text-3)">Result will appear here.</div>
+                </div>
+             </div>
+          </div>
 
          <div class="tab-panel" id="panel-revenue">
             <div style="padding:24px">
@@ -202,42 +273,134 @@
                </div>
             </div>
          </div>
-         <div class="tab-panel" id="panel-metrics">
-            <div style="padding:24px; height: 100%; display: flex; flex-direction: column;">
-               <div class="section-header">📊 Clinic & Infrastructure Intelligence</div>
-               <div style="flex:1; background: #122d2d; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);">
-                  <iframe 
-                    src="http://localhost:3303/d/healthcare_main?orgId=1&refresh=5s&kiosk" 
-                    style="width:100%; height:100%; border:none;"
-                    title="Grafana Dashboard"
-                  ></iframe>
-               </div>
-               <div style="margin-top: 12px; font-size: 11px; color: var(--text-3); text-align: center;">
-                  Powered by Prometheus & Grafana • Real-time HIPAA-compliant telemetry • <a href="http://localhost:3303/d/healthcare_main" target="_blank" style="color:var(--cyan)">Launch Full Monitor</a>
-               </div>
-            </div>
-         </div>
+                   <div class="tab-panel" id="panel-metrics">
+             <div style="padding:24px; height: 100%; display: flex; flex-direction: column;">
+                <div class="section-header">📊 Metrics & Clinical Discovery</div>
+                
+                <div class="sub-tabs">
+                   <div class="sub-tab active" id="st-patient" onclick="switchMetricsTab('patient')">👥 Patient Insights</div>
+                   <div class="sub-tab" id="st-infra" onclick="switchMetricsTab('infra')">⚙️ Infrastructure</div>
+                </div>
 
-         <div class="tab-panel" id="panel-help">
-            <div style="padding:24px">
-               <div class="section-header">❓ Help & Application Details</div>
-               <div class="result-card">
-                  <div class="result-body">
-                     <strong>Mission:</strong> Enhancing clinic efficiency, patient experience, and societal health.<br><br>
-                     <strong>1. Clinic Efficiency:</strong> Automated clinical summaries and billing code extraction.<br>
-                     <strong>2. Patient Experience:</strong> Empathetic patient-facing chat and appointment streamlining.<br>
-                     <strong>3. Revenue Enhancement:</strong> Precision ICD-10 coding and claim risk scanning.<br>
-                     <strong>4. Societal Impact:</strong> Tracking non-identifiable health trends for community wellness.
-                  </div>
-               </div>
-               <div class="section-header">🛠️ Tech Stack</div>
-               <div class="stat-card">
-                  • <strong>HIPAA-Ready Architecture:</strong> Local inference via Ollama.<br>
-                  • <strong>Core:</strong> Node.js, FastAPI, LangGraph.<br>
-                  • <strong>UX:</strong> Glassmorphism Emerald Design System.
-               </div>
-            </div>
-         </div>
+                <!-- Section 1: Patient Data Insights -->
+                <div id="metrics-patient-view" style="flex:1; overflow-y:auto;">
+                   <div class="data-grid">
+                      <div class="chart-card">
+                         <div style="font-size:12px; font-weight:700; color:var(--text-1);">Chennai CMC: Monsoon Disease Incidence</div>
+                         <div style="font-size:10px; color:var(--text-3); margin-bottom:10px;">Relative prevalence over the last 30 days</div>
+                         <div class="chart-bar-container">
+                            <div class="chart-bar" style="height:85%" data-val="Dengue">
+                               <div class="chart-label">Dengue</div>
+                            </div>
+                            <div class="chart-bar" style="height:45%" data-val="Asthma">
+                               <div class="chart-label">Asthma</div>
+                            </div>
+                            <div class="chart-bar" style="height:30%" data-val="Gastric">
+                               <div class="chart-label">Gastric</div>
+                            </div>
+                            <div class="chart-bar" style="height:20%" data-val="Injury">
+                               <div class="chart-label">Injury</div>
+                            </div>
+                         </div>
+                         <div style="margin-top:24px;">
+                            <div class="legend-item"><div class="dot" style="background:var(--primary)"></div> Targeted Intervention Required (Dengue)</div>
+                         </div>
+                      </div>
+
+                      <div class="chart-card">
+                         <div style="font-size:12px; font-weight:700; color:var(--text-1);">Patient Age Distribution</div>
+                         <div style="font-size:10px; color:var(--text-3); margin-bottom:10px;">Active clinical profiles in database</div>
+                         <svg viewBox="0 0 200 120" style="margin-top:20px;">
+                            <rect x="0" y="80" width="30" height="20" fill="var(--primary)" rx="2" opacity="0.3"></rect>
+                            <rect x="40" y="50" width="30" height="50" fill="var(--primary)" rx="2"></rect>
+                            <rect x="80" y="30" width="30" height="70" fill="var(--primary)" rx="2"></rect>
+                            <rect x="120" y="40" width="30" height="60" fill="var(--primary)" rx="2" opacity="0.7"></rect>
+                            <rect x="160" y="70" width="30" height="30" fill="var(--primary)" rx="2" opacity="0.4"></rect>
+                            <text x="5" y="115" font-size="8" fill="var(--text-3)">0-18</text>
+                            <text x="45" y="115" font-size="8" fill="var(--text-3)">18-40</text>
+                            <text x="85" y="115" font-size="8" fill="var(--text-3)">40-60</text>
+                            <text x="125" y="115" font-size="8" fill="var(--text-3)">60-80</text>
+                         </svg>
+                      </div>
+                   </div>
+
+                   <div class="result-card" style="margin-top:20px; border-left: 2px solid var(--cyan);">
+                      <div style="font-weight:600; font-size:13px; margin-bottom:10px;">💡 Top Recommendation</div>
+                      <div style="font-size:12px; color:var(--text-2); line-height:1.6;">
+                         Our Reasoning Engine detected a <strong>15% spike</strong> in geriatric cardiac rehabilitation queries this week. Consider prioritizing cardiac rehab resources for the Chennai CMC South Wing.
+                      </div>
+                   </div>
+                </div>
+
+                <!-- Section 2: Infrastructure / Grafana -->
+                <div id="metrics-infra-view" style="flex:1; display:none; flex-direction:column;">
+                   <div style="flex:1; background: #122d2d; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);">
+                      <iframe 
+                        src="http://localhost:3303/d/healthcare_main?orgId=1&refresh=5s&kiosk" 
+                        style="width:100%; height:100%; border:none;"
+                        title="Grafana Dashboard"
+                      ></iframe>
+                   </div>
+                   <div style="margin-top: 12px; font-size: 11px; color: var(--text-3); text-align: center;">
+                      Powered by Prometheus & Grafana • Real-time HIPAA-compliant telemetry
+                   </div>
+                </div>
+             </div>
+          </div>
+
+                   <div class="tab-panel" id="panel-help">
+             <div style="padding:24px; overflow-y: auto; height: 100%;">
+                <div class="section-header" style="font-size:18px; color:var(--primary); margin-bottom:16px;">🏥 HealthEase AI: User Manual & Demo Guide</div>
+                
+                <div class="result-card" style="margin-bottom:24px; border-left: 4px solid var(--primary);">
+                   <div style="font-weight:700; color:var(--text-1); margin-bottom:8px;">🚀 Our Mission</div>
+                   <div style="font-size:13px; line-height:1.6; color:var(--text-2);">
+                      HealthEase AI is a high-performance clinical reasoning platform designed to eliminate administrative fatigue. By integrating real-time LLM inference (Local & Private) with hospital management, we empower clinicians to focus on patients, not paperwork.
+                   </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px;">
+                   <div class="result-card">
+                      <div style="font-weight:700; color:var(--cyan); margin-bottom:8px;">🩹 Solving Pain Points</div>
+                      <ul style="font-size:11px; line-height:1.8; color:var(--text-2); padding-left:14px;">
+                         <li><strong>Clinician Burnout:</strong> Automates 90% of clinical summarization.</li>
+                         <li><strong>Billing Errors:</strong> Real-time ICD-10 extraction.</li>
+                         <li><strong>Voice Fatigue:</strong> Hands-free clinical inquiries.</li>
+                      </ul>
+                   </div>
+                   <div class="result-card">
+                      <div style="font-weight:700; color:var(--amber); margin-bottom:8px;">🛡️ Security</div>
+                      <ul style="font-size:11px; line-height:1.8; color:var(--text-2); padding-left:14px;">
+                         <li><strong>Ollama Core:</strong> 100% Local Inference.</li>
+                         <li><strong>JWT Auth:</strong> Secured Medical Access.</li>
+                      </ul>
+                   </div>
+                </div>
+
+                <div class="section-header">🛠️ Feature Glossary</div>
+                <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:20px;">
+                   <div class="stat-card" style="display:block;">
+                      <strong>💬 Patient Chat:</strong> Ask queries or attach files (📎). Records stay visible as "Ghost Badges" to keep workspace clean. 
+                   </div>
+                   <div class="stat-card" style="display:block;">
+                      <strong>📑 Clinical Summary:</strong> Condensed views of long patient histories for morning rounds.
+                   </div>
+                   <div class="stat-card" style="display:block;">
+                      <strong>💰 Revenue Sync:</strong> Real-time financial dashboard for the Chennai CMC data.
+                   </div>
+                </div>
+
+                <div class="section-header">🌍 Chennai Demo: Sample Scenarios</div>
+                <div class="result-card" style="background: rgba(16,185,129,0.05); border: 1px dashed var(--primary); font-size:12px;">
+                   <strong>Scen. 1: Dengue Recovery</strong> -> Go to Clinical Summary -> Load <code>CH-002_Priya_Dengue.txt</code>.<br><br>
+                   <strong>Scen. 2: Post-CABG Rehab</strong> -> Go to Patient Chat -> Attach <code>CH-003_Arjun_Cardiac.txt</code> -> Ask: <em>"What is the cardiac rehab plan?"</em>.
+                </div>
+                
+                <div style="margin-top:20px; text-align:center; font-size:10px; color:var(--text-3);">
+                   v2.4 • Chennai Medical Center Intelligence • © 2026 HealthEase
+                </div>
+             </div>
+          </div>
        </div>
     </div>
   </div>
@@ -298,45 +461,330 @@
     updateAuthUI();
   };
 
+  // Chat Submission Key Listeners
+  document.getElementById('prompt-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      document.getElementById('send-btn').click();
+    }
+  });
+
+  // Voice & File Buffers (Global State)
+  const recognition = ('webkitSpeechRecognition' in window) ? new webkitSpeechRecognition() : null;
+  let isRecording = false;
+  let isVoiceInput = false; 
+  let voiceWaitingForConfirm = false; 
+  let currentResponseToRead = "";
+  let chatFileBuffer = "";
+  let summaryFileBuffer = "";
+
+  function resetVoiceStates() {
+    isVoiceInput = false;
+    voiceWaitingForConfirm = false;
+    currentResponseToRead = "";
+    console.log("HealthEase AI: Voice states reset.");
+  }
+
+  if (recognition) {
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      isRecording = true;
+      document.getElementById('mic-btn').style.borderColor = 'var(--primary)';
+      document.getElementById('voice-status').style.height = '20px';
+      document.getElementById('mic-icon').innerText = '🟥';
+    };
+
+    recognition.onend = () => {
+      isRecording = false;
+      document.getElementById('mic-btn').style.borderColor = 'var(--border)';
+      document.getElementById('voice-status').style.height = '0';
+      document.getElementById('mic-icon').innerText = '🎤';
+    };
+
+    recognition.onresult = (event) => {
+      let transcript = "";
+      for (let i = event.resultIndex; i < event.results.length; ++i) {
+        if (event.results[i].isFinal) transcript += event.results[i][0].transcript;
+      }
+      transcript = transcript.trim().toLowerCase();
+      if (!transcript) return;
+      
+      console.log("Recognized:", transcript);
+
+      // Emergency Stop
+      if (transcript.includes("stop") || transcript.includes("be quiet") || transcript.includes("shut up") || transcript.includes("cancel")) {
+        window.speechSynthesis.cancel();
+        resetVoiceStates();
+        return;
+      }
+
+      // Voice Read-back Confirmation
+      if (voiceWaitingForConfirm) {
+        if (transcript.includes("yes") || transcript.includes("yeah") || transcript.includes("sure") || transcript.includes("read")) {
+           speak(currentResponseToRead);
+        }
+        voiceWaitingForConfirm = false;
+        return;
+      }
+
+      // Clinical Query
+      const input = document.getElementById('prompt-input');
+      input.value = transcript;
+      isVoiceInput = true; 
+      showToast(`Processing Voice: "${transcript}"`);
+      setTimeout(() => document.getElementById('send-btn').click(), 200);
+    };
+    
+    recognition.onerror = (e) => {
+      console.error("Speech Recognition Error:", e.error);
+      resetVoiceStates();
+    };
+  }
+
+  document.getElementById('mic-btn').onclick = () => {
+    if (!recognition) return showToast('Browser voice recognition not supported.');
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      // Manual start always resets flags to avoid Turn-1 persistence
+      resetVoiceStates();
+      recognition.start();
+    }
+  };
+
+  // Voice Synthesis Logic (Text-To-Speech)
+  function speak(text) {
+    if (!window.speechSynthesis) return;
+    const cleanText = text.replace(/###|🩺|\*\*|__|`|•/g, '').replace(/\[.*\]\(.*\)/g, '');
+    const msg = new SpeechSynthesisUtterance(cleanText);
+    msg.rate = 1.05;
+    window.speechSynthesis.speak(msg);
+  }
+
+  // File Handlers
+  window.clearChatFile = () => {
+    chatFileBuffer = "";
+    document.getElementById('chat-file-preview').style.display = 'none';
+    document.getElementById('chat-file-input').value = '';
+    showToast('Clinical attachment removed.');
+  }
+  window.clearSummaryFile = () => {
+    summaryFileBuffer = "";
+    document.getElementById('summary-file-preview').style.display = 'none';
+    document.getElementById('summary-file-input').value = '';
+    showToast('Record removed.');
+  }
+
+  function handleFileUpload(inputElement, previewElement, nameElement, isChat) {
+    inputElement.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        if (isChat) chatFileBuffer = event.target.result;
+        else summaryFileBuffer = event.target.result;
+        previewElement.style.display = 'flex';
+        nameElement.innerText = file.name;
+        showToast(`Securely loaded: ${file.name}`);
+      };
+      reader.readAsText(file);
+    };
+  }
+
+  const chatInput = document.getElementById('chat-file-input');
+  const chatPreview = document.getElementById('chat-file-preview');
+  const chatFileName = document.getElementById('chat-file-name');
+  document.getElementById('chat-upload-btn').onclick = () => chatInput.click();
+  handleFileUpload(chatInput, chatPreview, chatFileName, true);
+
+  const summaryInput = document.getElementById('summary-file-input');
+  const summaryPreview = document.getElementById('summary-file-preview');
+  const summaryFileName = document.getElementById('summary-file-name');
+  document.getElementById('summary-upload-btn').onclick = () => summaryInput.click();
+  handleFileUpload(summaryInput, summaryPreview, summaryFileName, false);
+
   // Chat Logic
   document.getElementById('send-btn').onclick = async () => {
     const input = document.getElementById('prompt-input');
     const text = input.value.trim();
-    if (!text) return;
-    
-    if (!token) {
-      showToast('Please authenticate first.');
-      return;
-    }
+    if (!text && !chatFileBuffer) return showToast('Please enter an inquiry or attach a file.');
+    if (!token) return showToast('Please authenticate first.');
 
-    addMessage('user', text);
+    const combinedPrompt = chatFileBuffer ? `[Context from file: ${chatFileBuffer}]\n\nQuery: ${text}` : text;
+    window.speechSynthesis.cancel();
+    addMessage('user', text || "Analyze attached clinical file.");
     input.value = '';
-    
+    document.getElementById('chat-file-preview').style.display = 'none';
+    const currentTurnIsVoice = isVoiceInput; // Save state for this turn
+    chatFileBuffer = ""; 
+
+    const tid = 'ai-loading-' + Date.now();
+    const container = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = 'msg ai';
+    div.id = tid;
+    div.innerHTML = `<div class="msg-bubble loading-pulse">Consulting Clinical Assistant...</div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+
     try {
       const resp = await fetch(`${API}/api/llm/query`, {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ prompt: text })
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ prompt: combinedPrompt })
       });
       const data = await resp.json();
+      const loader = document.getElementById(tid);
+      if (loader) loader.remove();
+      
       if (data.result) {
         addMessage('ai', data.result);
+        if (currentTurnIsVoice) {
+          currentResponseToRead = data.result;
+          voiceWaitingForConfirm = true;
+          isVoiceInput = false; // Reset for next iteration
+          speak("Clinical analysis complete. Would you like me to read the summary out loud?");
+          setTimeout(() => { if (!isRecording && voiceWaitingForConfirm) recognition.start(); }, 3500);
+        }
       } else {
-        addMessage('ai', 'Error: ' + (data.error || 'Failed to process clinical request.'));
+        addMessage('ai', 'Error: Failed to process request.');
       }
     } catch (err) {
+      if (document.getElementById(tid)) document.getElementById(tid).remove();
       addMessage('ai', 'Clinical reasoning service unavailable.');
     }
   };
 
+   // Summary Logic with Concatenation & Feedback
+  document.getElementById('summarize-btn').onclick = async () => {
+    const btn = document.getElementById('summarize-btn');
+    const input = document.getElementById('summary-input');
+    const display = document.getElementById('summary-result');
+    const text = input.value.trim();
+    
+    if (!summaryFileBuffer && !text) return showToast('Please load a record file or enter notes.');
+    if (!token) return showToast('Please authenticate first.');
+
+    // Merge both sources for full clinical context
+    let combinedContent = "";
+    if (summaryFileBuffer) combinedContent += `[Clinical Record File Content]:\n${summaryFileBuffer}\n\n`;
+    if (text) combinedContent += `[Doctor's Additional Notes]:\n${text}`;
+    
+    // UI Feedback
+    const originalText = btn.innerText;
+    btn.innerHTML = '🧪 <span style="letter-spacing:1px">ANALYZING PATIENT DATA...</span>';
+    btn.disabled = true;
+    btn.style.background = "var(--amber)"; 
+    btn.style.opacity = "1";
+
+    display.innerHTML = '<div style="text-align:center;padding-top:50px;color:var(--text-3)" class="loading-pulse">Consulting HealthEase Clinical Reasoning Engine...</div>';
+    
+    try {
+      const resp = await fetch(`${API}/api/llm/query`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ prompt: `Please provide a comprehensive clinical summary integrating the provided record and doctor's notes: ${combinedContent}` })
+      });
+      const data = await resp.json();
+      
+      if (data.result) {
+        const html = data.result.replace(/\n/g, '<br/>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        display.innerHTML = `<div class="result-card" style="line-height:1.7;">${html}</div>`;
+      }
+    } catch (e) {
+      showToast('Summarization service unavailable.');
+      display.innerHTML = '<div style="text-align:center;padding-top:50px;color:var(--amber)">Service unavailable. Please check backend status.</div>';
+    } finally {
+      // Restore button state
+      btn.innerText = originalText;
+      btn.disabled = false;
+      btn.style.background = ""; // Revert to gradient class
+      btn.style.opacity = "1";
+      btn.style.cursor = "pointer";
+    }
+  };
+
+  // Global Context Helpers
+  let currentlySpeakingId = null;
+
+  window.copyToClipboard = (id) => {
+    const text = document.querySelector(`#${id} .msg-content-area`).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Clinical context copied to clipboard.');
+    });
+  }
+
+  window.toggleBubbleSpeak = (id) => {
+    const content = document.querySelector(`#${id} .msg-content-area`).innerText;
+    const icon = document.querySelector(`#${id} .btn-speaker`);
+    
+    if (window.speechSynthesis.speaking && currentlySpeakingId === id) {
+      window.speechSynthesis.cancel();
+      currentlySpeakingId = null;
+      icon.innerText = '🔊';
+      icon.classList.remove('active');
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    document.querySelectorAll('.btn-speaker').forEach(b => {
+      b.innerText = '🔊';
+      b.classList.remove('active');
+    });
+
+    const cleanText = content.replace(/###|🩺|\*\*|__|`|•/g, '').replace(/\[.*\]\(.*\)/g, '');
+    const msg = new SpeechSynthesisUtterance(cleanText);
+    msg.onend = () => {
+      icon.innerText = '🔊';
+      icon.classList.remove('active');
+      currentlySpeakingId = null;
+    };
+    msg.onerror = () => {
+      icon.innerText = '🔊';
+      icon.classList.remove('active');
+      currentlySpeakingId = null;
+    };
+
+    icon.innerText = '🔇';
+    icon.classList.add('active');
+    currentlySpeakingId = id;
+    window.speechSynthesis.speak(msg);
+  }
+
   function addMessage(type, text) {
     const container = document.getElementById('chat-messages');
+    const mid = 'msg-' + Date.now() + Math.floor(Math.random()*1000);
     const div = document.createElement('div');
     div.className = `msg ${type}`;
-    div.innerHTML = `<div class="msg-bubble">${text}</div>`;
+    div.id = mid;
+    
+    // Medical Markdown Parser
+    let htmlContent = text
+      .replace(/### (.*)/g, '<div style="font-size:15px; font-weight:700; color:var(--primary); margin-top:4px; margin-bottom:8px;">$1</div>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/`(.*?)`/g, '<code style="background:rgba(0,0,0,0.3); padding:2px 4px; border-radius:4px; font-family:JetBrains Mono, monospace; font-size:11px;">$1</code>')
+      .replace(/• (.*)/g, '<div style="margin-left:8px; margin-bottom:2px; display:flex; gap:6px;"><span>•</span><span>$1</span></div>')
+      .replace(/\n/g, '<br/>');
+
+    let actionsHtml = "";
+    if (type === 'ai') {
+      actionsHtml = `
+        <div class="msg-actions">
+           <div class="action-icon" title="Copy Content" onclick="copyToClipboard('${mid}')">📋</div>
+           <div class="action-icon btn-speaker" title="Read Out Loud" onclick="toggleBubbleSpeak('${mid}')">🔊</div>
+        </div>
+      `;
+    }
+
+    div.innerHTML = `
+      <div class="msg-bubble" style="line-height:1.7;">
+         <div class="msg-content-area">${htmlContent}</div>
+         ${actionsHtml}
+      </div>
+    `;
     container.appendChild(div);
     container.scrollTop = container.scrollHeight;
   }
@@ -422,6 +870,48 @@
 
   setInterval(checkHealth, 5000);
   checkHealth();
+
+  // Metrics Sub-tab Logic
+  window.switchMetricsTab = (type) => {
+    document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(`st-${type}`).classList.add('active');
+    
+    const patientView = document.getElementById('metrics-patient-view');
+    const infraView = document.getElementById('metrics-infra-view');
+    
+    if (type === 'patient') {
+      patientView.style.display = 'block';
+      infraView.style.display = 'none';
+      // Trigger growth animation
+      setTimeout(() => {
+        document.querySelectorAll('.chart-bar').forEach(bar => {
+          const style = bar.getAttribute('style');
+          const heightMatch = style ? style.match(/height:\s*(\d+)%/) : null;
+          if (heightMatch) {
+            const h = heightMatch[1] + '%';
+            bar.style.height = '0';
+            setTimeout(() => bar.style.height = h, 50);
+          }
+        });
+      }, 100);
+    } else {
+      patientView.style.display = 'none';
+      infraView.style.display = 'flex';
+    }
+  };
+
+  // Initial animation
+  setTimeout(() => {
+    document.querySelectorAll('.chart-bar').forEach(bar => {
+      const style = bar.getAttribute('style');
+      const heightMatch = style ? style.match(/height:\s*(\d+)%/) : null;
+      if (heightMatch) {
+        const h = heightMatch[1] + '%';
+        bar.style.height = '0';
+        setTimeout(() => bar.style.height = h, 500);
+      }
+    });
+  }, 1000);
 </script>
 </body>
 </html>

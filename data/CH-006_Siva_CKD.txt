@@ -1,0 +1,22 @@
+[CLINICAL SCENARIO: CKD Stage III Management]
+[NAVIGATION: Clinical Summary Tab / 📁 Load File Button]
+
+PATIENT: Siva Ramakrishnan
+ID: CH-SIV-006
+LOCATION: Perungudi, Chennai (Industrial Area)
+DIAGNOSIS: Chronic Kidney Disease (Stage IIIa)
+
+CREATININE: 1.8 mg/dL (Baseline 1.5)
+eGFR: 42 mL/min/1.73m2
+COMORBIDITY: Hypertension (Longstanding, 15 years)
+
+MEDICATIONS: 
+- Telmisartan 40mg
+- Furosemide 20mg
+- Sodium Bicarbonate 500mg TID
+
+CLINICAL NOTES: 
+Patient reports mild swelling in feet (Pedal Edema) in the mornings. Patient works in a local Perungudi factory; concerns about industrial heat exposure contributing to dehydration. 
+
+REHAB PLAN: 
+Refer to Nephrology Chennai (MIOT or Global Hospital). Monitor Electrolytes (K+: 4.8). Start low-protein, low-phosphate diet. Re-check Cr/K in 2 weeks.

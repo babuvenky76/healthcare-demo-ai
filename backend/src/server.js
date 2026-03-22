@@ -76,12 +76,12 @@ app.use("/api/stats", (req, res, next) => {
 }, statsRoute);
 app.use("/api/llm", (req, _res, next) => {
   const auth = req.headers.authorization || "";
-  if (!auth.startsWith("Bearer ")) return next(new HttpError(401, "Medical ID Missing"));
+  if (!auth.startsWith("Bearer ")) return next(new HttpError(401, "Please log in to start your secure clinic session."));
   try {
     jwt.verify(auth.replace("Bearer ", ""), cfg.jwtSecret);
     next();
   } catch {
-    next(new HttpError(401, "Invalid Health Credentials"));
+    next(new HttpError(401, "Your medical session has expired. Please log in again to ensure security compliance."));
   }
 }, llmRoute);
 
@@ -99,6 +99,36 @@ app.listen(cfg.apiPort, async () => {
   } catch (err) {
     logger.error("Failed to connect to Healthcare MongoDB", err);
   }
+  // Auto-seeding healthcare data
+  const seedDatabase = async () => {
+    try {
+      const db = mongoClient.db("healthcaredemo");
+      const collection = db.collection("records");
+      
+      // Clear existing records to ensure new Chennai data is loaded
+      await collection.deleteMany({});
+      
+      logger.info("Initializing Chennai Hospital Management Seed Data...");
+      const samples = [
+        { date: new Date(), patient_id: "CH-MAH-001", diagnosis: "Type 2 Diabetes (HbA1c: 8.4) - Chennai Lifestyle Case", icd10: "E11.9", revenue: 4500.00, efficiency_score: 85, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-PRI-002", diagnosis: "Post-Viral Dengue Recovery - Thrombocytopenia Follow-up", icd10: "A90", revenue: 12500.00, efficiency_score: 92, claim_status: "Processing" },
+        { date: new Date(), patient_id: "CH-ARJ-003", diagnosis: "Post-CABG Cardiac Rehab (Apollo Chennai Protocol)", icd10: "Z95.1", revenue: 25000.00, efficiency_score: 98, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-ANI-004", diagnosis: "Pediatric Wellness & Polio Vaccination Schedule", icd10: "Z76.2", revenue: 1200.00, efficiency_score: 99, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-KAV-005", diagnosis: "Acute Gastroenteritis (Admitted for IV Rehydration)", icd10: "A09", revenue: 6800.00, efficiency_score: 90, claim_status: "Pending" },
+        { date: new Date(), patient_id: "CH-SIV-006", diagnosis: "Chronic Kidney Disease Stage III (Dialysis Screening)", icd10: "N18.3", revenue: 8900.00, efficiency_score: 87, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-DEE-007", diagnosis: "Asthma Exacerbation (Dust/Pollution Trigger)", icd10: "J45.901", revenue: 3400.00, efficiency_score: 95, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-RAM-008", diagnosis: "Bilateral Knee Osteoarthritis (Physiotherapy Plan)", icd10: "M17.0", revenue: 5600.00, efficiency_score: 88, claim_status: "Processing" },
+        { date: new Date(), patient_id: "CH-MEE-009", diagnosis: "Antenatal Care - G2P1 (28 Weeks Check-up)", icd10: "Z34.03", revenue: 2400.00, efficiency_score: 96, claim_status: "Accepted" },
+        { date: new Date(), patient_id: "CH-GOP-010", diagnosis: "Ischemic Heart Disease (Post-Stent Care)", icd10: "I25.1", revenue: 18500.00, efficiency_score: 94, claim_status: "Accepted" }
+      ];
+      await collection.insertMany(samples);
+      logger.info(`Successfully seeded ${samples.length} clinical records for Chennai Facility.`);
+    } catch (e) {
+      logger.error("Seeding failed", e);
+    }
+  };
+
+  await seedDatabase();
   logger.info({ port: cfg.apiPort }, "Health Security Layer running");
 
   // Background Metrics Update

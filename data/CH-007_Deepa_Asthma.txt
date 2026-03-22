@@ -1,0 +1,22 @@
+[CLINICAL SCENARIO: Post-Pollution Asthma Exacerbation]
+[NAVIGATION: HealthEase AI Chat / 📎 Attach Button]
+
+PATIENT: Deepa Narayanan
+ID: CH-DEE-007
+LOCATION: Mount Road, Chennai
+DIAGNOSIS: Bronchial Asthma (Acute Exacerbation - Pollution Trigger)
+
+SUBJECTIVE: 
+2-day history of wheeze and night-time cough. Patient recently traveled between Chetpet and Guindy during evening peak traffic. Reports 3 puffs of blue inhaler used last night.
+
+PHYS EXAM: 
+- Resp Rate: 24 bpm
+- Lungs: Bilateral expiratory polyphonic wheeze
+- PEFR: 280 L/min (Predicted 350)
+- SpO2: 95% on room air
+
+PLAN: 
+1. Prednisolone 40mg Daily for 5 Days.
+2. Salbutamol + Ipratropium Nebulization every 6h.
+3. Switch current ICS to Formoterol combination (Budecort-F). 
+Advice: Use N95 mask when commuting on Mount Road.
